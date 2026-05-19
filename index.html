@@ -1,0 +1,3489 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ГОС Подготовка — Web Dev 2024–2025</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════
+       DESIGN TOKENS
+    ══════════════════════════════════════ */
+    :root {
+      --bg: #080812;
+      --surface: #0f0f1e;
+      --surface2: #141428;
+      --surface3: #1c1c35;
+      --accent: #6d28d9;
+      --accent-light: #8b5cf6;
+      --accent2: #0ea5e9;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --pink: #ec4899;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --border: #1e1e38;
+      --border2: #2a2a48;
+      --card: #111124;
+      --glow: rgba(109,40,217,0.25);
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Onest', sans-serif;
+    }
+
+    /* ── Light mode (toggled via JS) ── */
+    body.light {
+      --bg: #f8f7ff;
+      --surface: #ffffff;
+      --surface2: #f1f0fa;
+      --surface3: #e9e8f5;
+      --border: #e2e0f5;
+      --border2: #ccc8ee;
+      --card: #ffffff;
+      --text: #1e1b4b;
+      --text2: #64748b;
+      --glow: rgba(109,40,217,0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      transition: background 0.3s, color 0.3s;
+      min-height: 100vh;
+    }
+
+    ::selection { background: var(--accent); color: white; }
+
+    /* ══════════════════════════════════════
+       SCROLLBAR
+    ══════════════════════════════════════ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    /* ══════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════ */
+    header {
+      position: relative;
+      overflow: hidden;
+      padding: 72px 40px 60px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 50%, rgba(109,40,217,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 80% 50%, rgba(14,165,233,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      background: rgba(109,40,217,0.15);
+      border: 1px solid rgba(109,40,217,0.35);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-light);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #a78bfa 0%, #38bdf8 50%, #a78bfa 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    header p {
+      color: var(--text2);
+      font-size: 17px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .header-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent-light);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    /* Dark Mode Toggle */
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 52px;
+      height: 28px;
+      background: var(--surface3);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+    }
+    .toggle-thumb {
+      width: 22px;
+      height: 22px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      transition: transform 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    body.light .toggle-thumb {
+      transform: translateX(24px);
+    }
+
+    /* ══════════════════════════════════════
+       NAV
+    ══════════════════════════════════════ */
+    nav.main-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav.main-nav::-webkit-scrollbar { display: none; }
+    nav.main-nav a {
+      color: var(--text2);
+      text-decoration: none;
+      padding: 14px 12px;
+      border-radius: 0;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    nav.main-nav a:hover {
+      color: var(--accent-light);
+      border-bottom-color: var(--accent-light);
+    }
+
+    /* ══════════════════════════════════════
+       PROGRESS TRACKER
+    ══════════════════════════════════════ */
+    .tracker-section {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+    }
+    .tracker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .tracker-top h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .tracker-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .tracker-bar-wrap {
+      position: relative;
+    }
+    .tracker-progress-bar {
+      background: var(--border2);
+      border-radius: 20px;
+      height: 8px;
+      width: 260px;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .tracker-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 20px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .tracker-progress-text {
+      font-size: 13px;
+      color: var(--text2);
+      margin-top: 6px;
+    }
+    .tracker-reset {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text2);
+      font-size: 12px;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tracker-reset:hover { border-color: var(--red); color: var(--red); }
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .tracker-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .tracker-item:hover { border-color: var(--accent-light); }
+    .tracker-item.done {
+      border-color: var(--green);
+      background: rgba(16,185,129,0.06);
+    }
+    .tracker-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border2);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--green);
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .tracker-item.done .tracker-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    .tracker-name {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .tracker-points {
+      font-size: 11px;
+      color: var(--text2);
+      font-family: var(--mono);
+    }
+
+    /* ══════════════════════════════════════
+       MAIN LAYOUT
+    ══════════════════════════════════════ */
+    main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ══════════════════════════════════════
+       SECTION
+    ══════════════════════════════════════ */
+    .section { margin-bottom: 88px; }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+    .section-subtitle {
+      color: var(--text2);
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      margin-right: 6px;
+    }
+    .badge-green { background: rgba(16,185,129,0.15); color: var(--green); }
+    .badge-blue { background: rgba(14,165,233,0.15); color: var(--accent2); }
+    .badge-yellow { background: rgba(245,158,11,0.15); color: var(--yellow); }
+    .badge-red { background: rgba(239,68,68,0.12); color: var(--red); }
+    .badge-purple { background: rgba(109,40,217,0.15); color: var(--accent-light); }
+
+    /* ══════════════════════════════════════
+       FEATURE CARD
+    ══════════════════════════════════════ */
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+    .feature-card > h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--accent-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 12px;
+    }
+    .feature-card > p {
+      color: var(--text2);
+      margin-bottom: 20px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ══════════════════════════════════════
+       DEMO BOX
+    ══════════════════════════════════════ */
+    .demo-box {
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+      position: relative;
+    }
+    .demo-label {
+      position: absolute;
+      top: -11px;
+      left: 16px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: var(--mono);
+    }
+
+    /* ══════════════════════════════════════
+       CODE BLOCK
+    ══════════════════════════════════════ */
+    .code-block {
+      background: #07070f;
+      border: 1px solid #1a1a30;
+      border-radius: 12px;
+      padding: 0;
+      overflow: hidden;
+      margin: 16px 0;
+      position: relative;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #0d0d1e;
+      border-bottom: 1px solid #1a1a30;
+    }
+    .code-dots { display: flex; gap: 6px; }
+    .code-dots span {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .code-dots span:nth-child(1) { background: #ff5f57; }
+    .code-dots span:nth-child(2) { background: #febc2e; }
+    .code-dots span:nth-child(3) { background: #28c840; }
+    .code-lang {
+      font-size: 11px;
+      color: #4a4a7a;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .copy-btn {
+      background: transparent;
+      border: 1px solid #2a2a48;
+      border-radius: 6px;
+      color: #4a4a7a;
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { border-color: var(--accent-light); color: var(--accent-light); }
+    .code-block pre {
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.75;
+      color: #c9d1d9;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .cm { color: #545d72; font-style: italic; }
+    .num { color: #79c0ff; }
+    .prop { color: #ffa657; }
+    .tag { color: #7ee787; }
+    .attr { color: #ffa657; }
+
+    /* ══════════════════════════════════════
+       TASK + WARN + RESOURCE BOXES
+    ══════════════════════════════════════ */
+    .task-box {
+      background: rgba(109,40,217,0.06);
+      border: 1px solid rgba(109,40,217,0.2);
+      border-left: 3px solid var(--accent-light);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    .task-box h4 {
+      color: var(--accent-light);
+      margin-bottom: 10px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .task-box ul { padding-left: 18px; }
+    .task-box li { margin-bottom: 6px; font-size: 14px; color: var(--text2); }
+    .task-box li strong { color: var(--text); }
+
+    .warn-box {
+      background: rgba(245,158,11,0.06);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-left: 3px solid var(--yellow);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      color: #fcd34d;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .tip-box {
+      background: rgba(16,185,129,0.06);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-left: 3px solid var(--green);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 14px;
+      color: #6ee7b7;
+      line-height: 1.6;
+    }
+
+    /* ══════════════════════════════════════
+       GRID HELPERS
+    ══════════════════════════════════════ */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* ══════════════════════════════════════
+       SCORE TABLE
+    ══════════════════════════════════════ */
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .score-table th {
+      background: var(--surface2);
+      padding: 12px 16px;
+      text-align: left;
+      color: var(--text2);
+      border-bottom: 2px solid var(--border);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .score-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .score-table tr:hover td { background: rgba(109,40,217,0.04); }
+    .pts-high { color: var(--green); font-weight: 700; font-family: var(--mono); }
+    .pts-mid { color: var(--yellow); font-weight: 700; font-family: var(--mono); }
+    .pts-low { color: var(--text2); font-weight: 600; font-family: var(--mono); }
+
+    /* ══════════════════════════════════════
+       DARK MODE DEMO
+    ══════════════════════════════════════ */
+    .dm-demo {
+      padding: 20px;
+      border-radius: 12px;
+      transition: all 0.4s;
+      background: #f4f3ff;
+      color: #1e1b4b;
+    }
+    .dm-demo.dark { background: #1a1a2e; color: #e2e8f0; }
+    .dm-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: var(--sans);
+      transition: all 0.3s;
+      background: var(--accent);
+      color: white;
+      margin-bottom: 12px;
+    }
+    .dm-btn:hover { background: #5b21b6; transform: translateY(-1px); }
+    .dm-card {
+      background: white;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      color: #1e1b4b;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .dm-demo.dark .dm-card { background: #2d2d4e; color: #e2e8f0; }
+
+    /* ══════════════════════════════════════
+       MODAL DEMO
+    ══════════════════════════════════════ */
+    .modal-demo-btn {
+      padding: 10px 20px;
+      background: var(--accent2);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: var(--sans);
+      transition: all 0.2s;
+    }
+    .modal-demo-btn:hover { background: #0284c7; transform: translateY(-1px); }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 36px;
+      max-width: 420px;
+      width: 90%;
+      position: relative;
+      animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px var(--accent) inset;
+    }
+    @keyframes modalIn {
+      from { transform: scale(0.85) translateY(20px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px; right: 18px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text2);
+      font-size: 16px;
+      cursor: pointer;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { background: var(--red); color: white; border-color: var(--red); }
+    .modal-box h3 { color: var(--accent-light); margin-bottom: 8px; font-size: 22px; }
+    .modal-box p { color: var(--text2); font-size: 14px; line-height: 1.6; }
+    .modal-emoji { font-size: 56px; text-align: center; margin-bottom: 16px; }
+
+    /* ══════════════════════════════════════
+       SEARCH / FILTER DEMO
+    ══════════════════════════════════════ */
+    .search-wrap { position: relative; margin-bottom: 16px; }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text2);
+      font-size: 16px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--sans);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--accent-light);
+      box-shadow: 0 0 0 3px rgba(109,40,217,0.12);
+    }
+    .search-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 48px;
+    }
+    .search-card {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--text);
+      border: 1px solid var(--border2);
+      cursor: default;
+      transition: all 0.15s;
+    }
+    .search-card:hover { border-color: var(--accent-light); transform: translateY(-1px); }
+    .no-results { color: var(--text2); font-size: 14px; padding: 8px 0; }
+
+    /* ══════════════════════════════════════
+       CAROUSEL DEMO
+    ══════════════════════════════════════ */
+    .carousel-demo { text-align: center; }
+    .carousel-slide {
+      background: linear-gradient(135deg, var(--surface2), var(--surface3));
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 36px 24px;
+      margin: 16px 0;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+    .slide-emoji { font-size: 52px; }
+    .slide-title { font-size: 22px; font-weight: 800; }
+    .slide-sub { color: var(--text2); font-size: 14px; }
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .carousel-btn {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .carousel-btn:hover { background: var(--accent); border-color: var(--accent); color: white; }
+    .carousel-counter { color: var(--text2); font-size: 13px; font-family: var(--mono); min-width: 50px; }
+    .carousel-dots {
+      display: flex; gap: 8px; justify-content: center; margin-top: 14px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border2);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dot.active { background: var(--accent-light); transform: scale(1.4); }
+
+    /* ══════════════════════════════════════
+       CARDS FROM ARRAY DEMO
+    ══════════════════════════════════════ */
+    .cards-demo {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .cards-demo { grid-template-columns: 1fr; } }
+    .demo-card {
+      background: var(--surface2);
+      border-radius: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .demo-card:hover {
+      border-color: var(--accent-light);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(109,40,217,0.15);
+    }
+    .card-emoji { font-size: 38px; margin-bottom: 10px; }
+    .card-name { font-weight: 700; margin-bottom: 4px; }
+    .card-sub { color: var(--text2); font-size: 13px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 10px; }
+    .card-tag {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      background: rgba(109,40,217,0.15);
+      color: var(--accent-light);
+      font-family: var(--mono);
+    }
+
+    /* ══════════════════════════════════════
+       ACCORDION DEMO
+    ══════════════════════════════════════ */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .accordion-header {
+      width: 100%;
+      padding: 16px 20px;
+      background: var(--surface2);
+      border: none;
+      color: var(--text);
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    .accordion-header:hover { background: var(--surface3); }
+    .accordion-header .arrow { transition: transform 0.3s; font-size: 13px; }
+    .accordion-header.open .arrow { transform: rotate(180deg); }
+    .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+    .accordion-body.open { max-height: 400px; }
+    .accordion-body p {
+      padding: 16px 20px;
+      color: var(--text2);
+      font-size: 14px;
+      line-height: 1.6;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ══════════════════════════════════════
+       TABS DEMO
+    ══════════════════════════════════════ */
+    .tabs-nav {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--accent-light); border-bottom-color: var(--accent-light); }
+    .tab-content { display: none; color: var(--text2); font-size: 14px; line-height: 1.7; }
+    .tab-content.active { display: block; }
+
+    /* ══════════════════════════════════════
+       COUNTER DEMO
+    ══════════════════════════════════════ */
+    .counter-demo {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      justify-content: center;
+    }
+    .counter-num {
+      font-size: 72px;
+      font-weight: 900;
+      color: var(--accent-light);
+      min-width: 120px;
+      text-align: center;
+      font-family: var(--mono);
+    }
+    .counter-btn {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--border2);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--sans);
+    }
+    .counter-btn:hover { background: var(--accent); border-color: var(--accent); color: white; }
+
+    /* ══════════════════════════════════════
+       HOVER EFFECTS DEMO
+    ══════════════════════════════════════ */
+    .hover-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hover-box {
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .h1 { background: var(--accent); color: white; }
+    .h1:hover { background: #5b21b6; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(109,40,217,0.4); }
+    .h2 { background: transparent; border: 2px solid var(--accent2); color: var(--accent2); }
+    .h2:hover { background: var(--accent2); color: white; }
+    .h3 { background: var(--green); color: white; border-radius: 50px; }
+    .h3:hover { transform: scale(1.05); box-shadow: 0 0 24px rgba(16,185,129,0.5); }
+    .h4 { background: var(--yellow); color: #1a1a00; }
+    .h4:hover { transform: rotate(3deg) scale(1.05); }
+    .h5 { background: var(--pink); color: white; }
+    .h5:hover { letter-spacing: 2px; box-shadow: 0 0 20px rgba(236,72,153,0.4); }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE DEMO
+    ══════════════════════════════════════ */
+    .responsive-demo {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      transition: all 0.3s;
+    }
+    .responsive-demo.tablet { grid-template-columns: repeat(2, 1fr); }
+    .responsive-demo.mobile { grid-template-columns: 1fr; }
+    .resp-card {
+      background: var(--accent);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .resp-controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .resp-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--sans);
+      background: var(--surface2);
+      color: var(--text2);
+      transition: all 0.2s;
+    }
+    .resp-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* ══════════════════════════════════════
+       FORM DEMO
+    ══════════════════════════════════════ */
+    .form-demo { display: flex; flex-direction: column; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 12px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-input {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--sans);
+      outline: none;
+      transition: all 0.2s;
+    }
+    .form-input:focus { border-color: var(--accent-light); box-shadow: 0 0 0 3px rgba(109,40,217,0.1); }
+    .form-input.error { border-color: var(--red); }
+    .form-input.success { border-color: var(--green); }
+    .error-msg { font-size: 12px; color: var(--red); }
+    .success-msg { font-size: 12px; color: var(--green); }
+    .submit-btn {
+      padding: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: var(--sans);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ══════════════════════════════════════
+       JS LOGIC DEMOS (Conditions, Loops, Functions)
+    ══════════════════════════════════════ */
+    .logic-demo {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .logic-input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .logic-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .logic-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      font-family: var(--sans);
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .logic-btn:hover { background: #5b21b6; }
+    .logic-result {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--green);
+      min-height: 44px;
+      line-height: 1.6;
+    }
+    .loop-output div {
+      display: inline-block;
+      margin: 3px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: rgba(109,40,217,0.15);
+      color: var(--accent-light);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* ══════════════════════════════════════
+       ARRAY / OBJECT DEMO
+    ══════════════════════════════════════ */
+    .array-viz {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .array-cell {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      position: relative;
+      min-width: 52px;
+    }
+    .array-index {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: var(--text2);
+    }
+    .array-wrap { padding-top: 24px; }
+
+    /* ══════════════════════════════════════
+       DOM MANIPULATION DEMO
+    ══════════════════════════════════════ */
+    .dom-demo-area {
+      background: var(--surface2);
+      border: 1px dashed var(--border2);
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 80px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .dom-el {
+      background: var(--accent);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .dom-el:hover { opacity: 0.7; }
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .dom-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .dom-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dom-btn.add { border-color: var(--green); color: var(--green); }
+    .dom-btn.add:hover { background: var(--green); color: white; }
+    .dom-btn.remove { border-color: var(--red); color: var(--red); }
+    .dom-btn.remove:hover { background: var(--red); color: white; }
+    .dom-btn.update { border-color: var(--yellow); color: var(--yellow); }
+    .dom-btn.update:hover { background: var(--yellow); color: #1a1a00; }
+
+    /* ══════════════════════════════════════
+       GOS TEMPLATE SECTION
+    ══════════════════════════════════════ */
+    .template-preview {
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .tpl-nav {
+      background: #0d0d1e;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tpl-nav-title { font-size: 13px; font-weight: 700; color: var(--accent-light); }
+    .tpl-nav-links { display: flex; gap: 16px; }
+    .tpl-nav-links span { font-size: 12px; color: var(--text2); cursor: pointer; }
+    .tpl-hero {
+      padding: 32px;
+      background: linear-gradient(135deg, rgba(109,40,217,0.1), rgba(14,165,233,0.08));
+      text-align: center;
+    }
+    .tpl-hero h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    .tpl-hero p { color: var(--text2); font-size: 13px; }
+    .tpl-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 20px;
+    }
+    @media (max-width: 500px) { .tpl-cards { grid-template-columns: 1fr; } }
+    .tpl-card {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+    }
+    .tpl-card-icon { font-size: 28px; margin-bottom: 6px; }
+    .tpl-card-name { font-weight: 700; font-size: 13px; }
+    .tpl-footer {
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    /* ══════════════════════════════════════
+       EXAM TIPS SECTION
+    ══════════════════════════════════════ */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .tip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: border-color 0.2s;
+    }
+    .tip-card:hover { border-color: var(--accent-light); }
+    .tip-card-icon { font-size: 28px; margin-bottom: 12px; }
+    .tip-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .tip-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+    /* ══════════════════════════════════════
+       SEMANTIC HTML DEMO
+    ══════════════════════════════════════ */
+    .semantic-demo {
+      border: 2px dashed var(--border2);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 13px;
+      font-family: var(--mono);
+    }
+    .sem-block {
+      border: 1px solid var(--accent-light);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 6px 0;
+      position: relative;
+    }
+    .sem-block::before {
+      content: attr(data-tag);
+      position: absolute;
+      top: -10px;
+      left: 10px;
+      background: var(--accent);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 4px;
+    }
+    .sem-inner {
+      border: 1px dashed var(--border2);
+      border-radius: 4px;
+      padding: 8px;
+      margin: 6px 0;
+      color: var(--text2);
+      font-size: 12px;
+    }
+
+    /* ══════════════════════════════════════
+       CSS LAYOUT DEMO
+    ══════════════════════════════════════ */
+    .layout-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .layout-tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--text2);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .layout-tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .layout-preview {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 100px;
+    }
+    .flex-demo { display: flex; gap: 8px; flex-wrap: wrap; }
+    .grid-demo { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; }
+    .layout-box {
+      background: var(--accent);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+      opacity: 0.9;
+    }
+    .layout-box:nth-child(2) { background: var(--accent2); }
+    .layout-box:nth-child(3) { background: var(--green); }
+
+    /* ══════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════ */
+    footer {
+      text-align: center;
+      padding: 48px 40px;
+      color: var(--text2);
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      background: var(--surface);
+    }
+    footer strong { color: var(--accent-light); }
+
+    /* ══════════════════════════════════════
+       MOBILE RESPONSIVE
+    ══════════════════════════════════════ */
+    @media (max-width: 768px) {
+      header { padding: 56px 20px 44px; }
+      header h1 { font-size: 32px; }
+      .tracker-section { padding: 20px; }
+      main { padding: 32px 16px 60px; }
+      .feature-card { padding: 20px; }
+      .section-title { font-size: 22px; }
+    }
+    @media (max-width: 480px) {
+      header h1 { font-size: 26px; letter-spacing: -1px; }
+      .header-stats { gap: 20px; }
+      .stat-num { font-size: 22px; }
+      .tracker-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════ -->
+  <header>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Сменить тему">
+      <div class="toggle-thumb" id="toggleThumb">🌙</div>
+    </button>
+
+    <div class="header-badge">ГОС Экзамен • 2024–2025 • Web Development</div>
+    <h1>Подготовка к ГОС</h1>
+    <p>Все критерии разобраны с живыми примерами. Нажимай, смотри, запоминай — ни одного балла не потеряешь.</p>
+
+    <div class="header-stats">
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Всего баллов</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">19</div>
+        <div class="stat-label">Критериев</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3ч</div>
+        <div class="stat-label">На экзамен</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0</div>
+        <div class="stat-label">Библиотек</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       NAV
+  ══════════════════════════════════════ -->
+  <nav class="main-nav" role="navigation" aria-label="Навигация по разделам">
+    <a href="#scores">📊 Баллы</a>
+    <a href="#semantic">🏗 HTML</a>
+    <a href="#layout">🎨 CSS Layout</a>
+    <a href="#responsive">📱 Responsive</a>
+    <a href="#conditions">⚡ JS Логика</a>
+    <a href="#loops">🔄 Циклы</a>
+    <a href="#arrays">📦 Массивы</a>
+    <a href="#cards">🃏 Карточки</a>
+    <a href="#dom">🖥 DOM</a>
+    <a href="#events">👂 События</a>
+    <a href="#darkmode">🌙 Dark Mode</a>
+    <a href="#modal">🪟 Modal</a>
+    <a href="#filter">🔍 Filter</a>
+    <a href="#carousel">🎠 Carousel</a>
+    <a href="#accordion">📂 Accordion</a>
+    <a href="#tabs">📑 Tabs</a>
+    <a href="#counter">🔢 Counter</a>
+    <a href="#hover">✨ Hover</a>
+    <a href="#form">📝 Form</a>
+    <a href="#template">📄 Шаблон</a>
+    <a href="#tips">💡 Советы</a>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       PROGRESS TRACKER
+  ══════════════════════════════════════ -->
+  <div class="tracker-section">
+    <div class="tracker-top">
+      <div>
+        <h2>📈 Мой прогресс</h2>
+        <div class="tracker-progress-text" id="trackerText">0 из 21 тем выучено</div>
+      </div>
+      <div class="tracker-meta">
+        <div>
+          <div class="tracker-progress-bar">
+            <div class="tracker-progress-fill" id="trackerFill" style="width:0%"></div>
+          </div>
+        </div>
+        <button class="tracker-reset" onclick="resetTracker()">↺ Сбросить</button>
+      </div>
+    </div>
+    <div class="tracker-grid" id="trackerGrid"></div>
+  </div>
+
+  <main>
+
+    <!-- ══════════════════════════════════════
+         1. ТАБЛИЦА БАЛЛОВ
+    ══════════════════════════════════════ -->
+    <section class="section" id="scores">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <div>
+          <div class="section-title">Таблица баллов ГОС</div>
+          <div class="section-subtitle">Изучи в первую очередь — это твоя дорожная карта</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Раздел</th>
+              <th>Что нужно сделать</th>
+              <th>Баллы</th>
+              <th>Сложность</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1.1</td><td>HTML семантика</td><td>header, nav, main, footer, section</td><td class="pts-mid">4%</td><td>⭐</td></tr>
+            <tr><td>1.2</td><td>Доступность</td><td>alt у img, label у input</td><td class="pts-low">3%</td><td>⭐</td></tr>
+            <tr><td>1.3</td><td>Чистое форматирование</td><td>Отступы, вложенность, логика</td><td class="pts-low">3%</td><td>⭐</td></tr>
+            <tr><td>2.1</td><td>CSS Layout</td><td>Flexbox или Grid для структуры</td><td class="pts-mid">5%</td><td>⭐</td></tr>
+            <tr><td>2.2</td><td>Стилизация</td><td>Цвета, отступы, шрифты, hover</td><td class="pts-low">3%</td><td>⭐</td></tr>
+            <tr><td>2.3</td><td>Организация CSS</td><td>Внешний файл, переиспользуемые классы</td><td class="pts-low">2%</td><td>⭐</td></tr>
+            <tr><td>3.1</td><td>Mobile 360px</td><td>@media max-width: 480px</td><td class="pts-low">3%</td><td>⭐</td></tr>
+            <tr><td>3.2</td><td>Tablet 768px</td><td>@media max-width: 768px</td><td class="pts-low">3%</td><td>⭐</td></tr>
+            <tr><td>3.3</td><td>Desktop 1920px</td><td>Полный лейаут без ограничений</td><td class="pts-mid">4%</td><td>⭐</td></tr>
+            <tr><td>4.1</td><td>Условия if/else</td><td>Логика с условными операторами</td><td class="pts-low">3%</td><td>⭐⭐</td></tr>
+            <tr><td>4.2</td><td>Циклы</td><td>for, while, forEach</td><td class="pts-low">3%</td><td>⭐⭐</td></tr>
+            <tr><td>4.3</td><td>Функции</td><td>Переиспользуемые именованные функции</td><td class="pts-mid">4%</td><td>⭐⭐</td></tr>
+            <tr><td>5.1</td><td>Массивы / Объекты</td><td>Данные в массиве объектов</td><td class="pts-mid">5%</td><td>⭐⭐</td></tr>
+            <tr><td>5.2</td><td>Carousel / Slider</td><td>prev/next + currentIndex</td><td class="pts-high">5%</td><td>⭐⭐⭐</td></tr>
+            <tr><td>6.1</td><td>Рендер данных (Loop)</td><td>forEach + innerHTML / createElement</td><td class="pts-high">6%</td><td>⭐⭐</td></tr>
+            <tr><td>6.2</td><td>DOM Inject</td><td>Создание HTML из данных (карточки)</td><td class="pts-mid">4%</td><td>⭐⭐</td></tr>
+            <tr><td>7.1</td><td>DOM: создание/удаление</td><td>createElement, removeChild, remove()</td><td class="pts-mid">5%</td><td>⭐⭐</td></tr>
+            <tr><td>7.2</td><td>DOM: управление структурой</td><td>appendChild, textContent, classList</td><td class="pts-mid">5%</td><td>⭐⭐</td></tr>
+            <tr><td>8.1</td><td>Click события</td><td>Кнопки, переключатели, модалки</td><td class="pts-mid">4%</td><td>⭐</td></tr>
+            <tr><td>8.2</td><td>Input/Change события</td><td>Поиск, фильтр, select</td><td class="pts-low">3%</td><td>⭐⭐</td></tr>
+            <tr><td>8.3</td><td>addEventListener</td><td>Используется по всей странице</td><td class="pts-low">3%</td><td>⭐</td></tr>
+            <tr><td>9.1</td><td>🌙 Dark Mode</td><td>Переключение темы через classList.toggle</td><td class="pts-high">5%</td><td>⭐</td></tr>
+            <tr><td>9.2</td><td>🪟 Modal</td><td>Открыть/закрыть по клику</td><td class="pts-high">5%</td><td>⭐⭐</td></tr>
+            <tr><td>9.3</td><td>🔍 Search/Filter</td><td>filter() + input event</td><td class="pts-high">5%</td><td>⭐⭐</td></tr>
+            <tr><td>10.1</td><td>Чистый код</td><td>Комментарии, форматирование</td><td class="pts-mid">4%</td><td>⭐</td></tr>
+            <tr><td>10.2</td><td>UI/UX</td><td>Красивый и удобный интерфейс</td><td class="pts-low">3%</td><td>⭐⭐</td></tr>
+            <tr><td>10.3</td><td>Структура файлов</td><td>Правильное именование, организация</td><td class="pts-low">3%</td><td>⭐</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         2. HTML СЕМАНТИКА
+    ══════════════════════════════════════ -->
+    <section class="section" id="semantic">
+      <div class="section-header">
+        <div class="section-icon">🏗</div>
+        <div>
+          <div class="section-title">HTML Семантика</div>
+          <div class="section-subtitle">
+            <span class="badge badge-yellow">4% семантика</span>
+            <span class="badge badge-blue">3% доступность</span>
+            <span class="badge badge-purple">3% форматирование</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Используй правильные теги для правильных целей. Браузер и проверяющий сразу видят структуру.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Структура страницы</span>
+          <div class="semantic-demo">
+            <div class="sem-block" data-tag="&lt;header&gt;">
+              Логотип + навигация
+              <div class="sem-inner">&lt;nav&gt; — навигационные ссылки &lt;/nav&gt;</div>
+            </div>
+            <div class="sem-block" data-tag="&lt;main&gt;">
+              <div class="sem-inner">&lt;section id="hero"&gt; Заголовок, кнопки &lt;/section&gt;</div>
+              <div class="sem-inner">&lt;section id="cards"&gt; Карточки товаров &lt;/section&gt;</div>
+            </div>
+            <div class="sem-block" data-tag="&lt;footer&gt;">Copyright 2024</div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">HTML — Правильная структура</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">&lt;!-- Семантическая структура страницы --&gt;</span>
+&lt;<span class="tag">header</span>&gt;
+  &lt;<span class="tag">nav</span>&gt;
+    &lt;<span class="tag">a</span> <span class="attr">href</span>=<span class="str">"#home"</span>&gt;Главная&lt;/<span class="tag">a</span>&gt;
+    &lt;<span class="tag">a</span> <span class="attr">href</span>=<span class="str">"#about"</span>&gt;О нас&lt;/<span class="tag">a</span>&gt;
+  &lt;/<span class="tag">nav</span>&gt;
+&lt;/<span class="tag">header</span>&gt;
+
+&lt;<span class="tag">main</span>&gt;
+  &lt;<span class="tag">section</span> <span class="attr">id</span>=<span class="str">"hero"</span>&gt;
+    &lt;<span class="tag">h1</span>&gt;Добро пожаловать!&lt;/<span class="tag">h1</span>&gt;
+    &lt;<span class="tag">p</span>&gt;Описание сайта&lt;/<span class="tag">p</span>&gt;
+  &lt;/<span class="tag">section</span>&gt;
+
+  &lt;<span class="tag">section</span> <span class="attr">id</span>=<span class="str">"cards"</span>&gt;
+    &lt;<span class="tag">h2</span>&gt;Наши продукты&lt;/<span class="tag">h2</span>&gt;
+    &lt;<span class="tag">div</span> <span class="attr">id</span>=<span class="str">"cardsContainer"</span>&gt;&lt;/<span class="tag">div</span>&gt;
+  &lt;/<span class="tag">section</span>&gt;
+&lt;/<span class="tag">main</span>&gt;
+
+&lt;<span class="tag">footer</span>&gt;
+  &lt;<span class="tag">p</span>&gt;&copy; 2024 Мой сайт&lt;/<span class="tag">p</span>&gt;
+&lt;/<span class="tag">footer</span>&gt;
+
+<span class="cm">&lt;!-- ДОСТУПНОСТЬ — обязательно! --&gt;</span>
+&lt;<span class="tag">img</span> <span class="attr">src</span>=<span class="str">"photo.jpg"</span> <span class="attr">alt</span>=<span class="str">"Описание фото"</span>&gt;
+&lt;<span class="tag">label</span> <span class="attr">for</span>=<span class="str">"email"</span>&gt;Email:&lt;/<span class="tag">label</span>&gt;
+&lt;<span class="tag">input</span> <span class="attr">type</span>=<span class="str">"email"</span> <span class="attr">id</span>=<span class="str">"email"</span> <span class="attr">name</span>=<span class="str">"email"</span>&gt;</pre>
+        </div>
+
+        <div class="grid-2">
+          <div class="task-box">
+            <h4>📝 Задание</h4>
+            <ul>
+              <li>Используй <strong>header, nav, main, section, footer</strong></li>
+              <li>Каждый img имеет атрибут <strong>alt</strong></li>
+              <li>Каждый input связан с <strong>label</strong></li>
+              <li>h1 → h2 → h3 по иерархии</li>
+            </ul>
+          </div>
+          <div class="warn-box">
+            ⚠️ Не используй &lt;div&gt; вместо семантических тегов. &lt;div&gt; — только для стилизации без смысла.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         3. CSS LAYOUT
+    ══════════════════════════════════════ -->
+    <section class="section" id="layout">
+      <div class="section-header">
+        <div class="section-icon">🎨</div>
+        <div>
+          <div class="section-title">CSS Layout — Flexbox & Grid</div>
+          <div class="section-subtitle">
+            <span class="badge badge-green">5% layout</span>
+            <span class="badge badge-blue">3% стилизация</span>
+            <span class="badge badge-purple">2% организация</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Flexbox — для одного направления (строка или колонка). Grid — для двумерного лейаута (строки и колонки одновременно).</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Переключи тип лейаута</span>
+          <div class="layout-tabs">
+            <button class="layout-tab-btn active" onclick="setLayoutType('flex', this)">Flexbox</button>
+            <button class="layout-tab-btn" onclick="setLayoutType('grid', this)">Grid 3-колонки</button>
+          </div>
+          <div class="layout-preview" id="layoutPreview">
+            <div class="flex-demo" id="layoutDemo">
+              <div class="layout-box" style="flex:1">Блок 1</div>
+              <div class="layout-box" style="flex:2">Блок 2 (flex:2)</div>
+              <div class="layout-box" style="flex:1">Блок 3</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">CSS</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">/* ── FLEXBOX ── */</span>
+<span class="prop">.nav</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">align-items</span>: center;       <span class="cm">/* по вертикали */</span>
+  <span class="prop">justify-content</span>: space-between; <span class="cm">/* по горизонтали */</span>
+  <span class="prop">gap</span>: <span class="num">16px</span>;
+}
+
+<span class="cm">/* ── CSS GRID ── */</span>
+<span class="prop">.cards-container</span> {
+  <span class="prop">display</span>: grid;
+  <span class="prop">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">3</span>, 1fr);  <span class="cm">/* 3 равных колонки */</span>
+  <span class="prop">gap</span>: <span class="num">20px</span>;
+}
+
+<span class="cm">/* Тема через CSS переменные */</span>
+<span class="prop">:root</span> {
+  <span class="prop">--primary</span>: <span class="str">#6d28d9</span>;
+  <span class="prop">--bg</span>: <span class="str">#080812</span>;
+  <span class="prop">--text</span>: <span class="str">#e2e8f0</span>;
+}
+
+<span class="prop">body.dark</span> {
+  <span class="prop">background</span>: <span class="prop">var</span>(--bg);
+  <span class="prop">color</span>: <span class="prop">var</span>(--text);
+}</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Nav — через <strong>Flexbox</strong> с justify-content: space-between</li>
+            <li>Карточки — через <strong>Grid</strong> с repeat(3, 1fr)</li>
+            <li>Используй <strong>CSS-переменные</strong> для цветов темы</li>
+            <li>CSS в отдельном файле <strong>style.css</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         4. RESPONSIVE
+    ══════════════════════════════════════ -->
+    <section class="section" id="responsive">
+      <div class="section-header">
+        <div class="section-icon">📱</div>
+        <div>
+          <div class="section-title">Responsive Design</div>
+          <div class="section-subtitle">
+            <span class="badge badge-yellow">3% mobile</span>
+            <span class="badge badge-blue">3% tablet</span>
+            <span class="badge badge-green">4% desktop</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Пишем CSS для Desktop, потом переопределяем в @media для Tablet и Mobile. Desktop → Tablet (768px) → Mobile (480px).</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div class="resp-controls">
+            <button class="resp-btn active" onclick="setLayout('desktop', this)">🖥 Desktop (4 col)</button>
+            <button class="resp-btn" onclick="setLayout('tablet', this)">📱 Tablet (2 col)</button>
+            <button class="resp-btn" onclick="setLayout('mobile', this)">📱 Mobile (1 col)</button>
+          </div>
+          <div class="responsive-demo" id="respDemo">
+            <div class="resp-card">Card 1</div>
+            <div class="resp-card">Card 2</div>
+            <div class="resp-card">Card 3</div>
+            <div class="resp-card">Card 4</div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">CSS — Три брейкпоинта</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">/* ── Desktop (по умолчанию) ── */</span>
+<span class="prop">.cards</span> { <span class="prop">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">3</span>, 1fr); }
+<span class="prop">h1</span> { <span class="prop">font-size</span>: <span class="num">48px</span>; }
+<span class="prop">nav</span> { <span class="prop">flex-direction</span>: row; }
+
+<span class="cm">/* ── Tablet 768px ── */</span>
+@<span class="kw">media</span> (<span class="prop">max-width</span>: <span class="num">768px</span>) {
+  <span class="prop">.cards</span> { <span class="prop">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">2</span>, 1fr); }
+  <span class="prop">h1</span> { <span class="prop">font-size</span>: <span class="num">32px</span>; }
+}
+
+<span class="cm">/* ── Mobile 360px ── */</span>
+@<span class="kw">media</span> (<span class="prop">max-width</span>: <span class="num">480px</span>) {
+  <span class="prop">.cards</span> { <span class="prop">grid-template-columns</span>: 1fr; }
+  <span class="prop">h1</span> { <span class="prop">font-size</span>: <span class="num">24px</span>; }
+  <span class="prop">nav</span> { <span class="prop">flex-direction</span>: column; }
+  <span class="prop">nav a</span> { <span class="prop">display</span>: block; }
+}</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Desktop: grid 3 колонки, h1 48px</li>
+            <li>Tablet (≤768px): grid 2 колонки, nav в колонку</li>
+            <li>Mobile (≤480px): grid 1 колонка, h1 уменьшить</li>
+            <li><strong>Бонус:</strong> hamburger меню на мобиле</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         5. JS УСЛОВИЯ (if/else/switch)
+    ══════════════════════════════════════ -->
+    <section class="section" id="conditions">
+      <div class="section-header">
+        <div class="section-icon">⚡</div>
+        <div>
+          <div class="section-title">JS Логика — if / else / switch</div>
+          <div class="section-subtitle">
+            <span class="badge badge-yellow">3% условия</span>
+            <span class="badge badge-blue">4% функции</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Условная логика управляет поведением: показать/скрыть, проверить, выбрать что делать. Оборачивай в функции для переиспользования.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Введи число — узнай категорию</span>
+          <div class="logic-demo">
+            <div class="logic-input-row">
+              <input class="logic-input" type="number" id="condInput" placeholder="Введи оценку (0-100)" min="0" max="100">
+              <button class="logic-btn" onclick="checkGrade()">Проверить</button>
+            </div>
+            <div class="logic-result" id="condResult">👈 Введи число и нажми кнопку</div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — if/else + switch</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">// ── if / else if / else ──</span>
+<span class="kw">function</span> <span class="fn">checkGrade</span>(score) {
+  <span class="kw">if</span> (score >= <span class="num">90</span>) {
+    <span class="kw">return</span> <span class="str">'⭐ Отлично!'</span>;
+  } <span class="kw">else if</span> (score >= <span class="num">75</span>) {
+    <span class="kw">return</span> <span class="str">'✅ Хорошо'</span>;
+  } <span class="kw">else if</span> (score >= <span class="num">60</span>) {
+    <span class="kw">return</span> <span class="str">'⚠️ Удовлетворительно'</span>;
+  } <span class="kw">else</span> {
+    <span class="kw">return</span> <span class="str">'❌ Неудовлетворительно'</span>;
+  }
+}
+
+<span class="cm">// ── switch ──</span>
+<span class="kw">function</span> <span class="fn">getDayName</span>(num) {
+  <span class="kw">switch</span> (num) {
+    <span class="kw">case</span> <span class="num">1</span>: <span class="kw">return</span> <span class="str">'Понедельник'</span>;
+    <span class="kw">case</span> <span class="num">2</span>: <span class="kw">return</span> <span class="str">'Вторник'</span>;
+    <span class="kw">default</span>: <span class="kw">return</span> <span class="str">'Другой день'</span>;
+  }
+}
+
+<span class="cm">// ── Тернарный оператор ──</span>
+<span class="kw">const</span> label = score >= <span class="num">60</span> ? <span class="str">'Сдал'</span> : <span class="str">'Не сдал'</span>;</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Проверка dark mode: <strong>if (body.classList.contains('dark'))</strong></li>
+            <li>Карусель: <strong>if (index >= items.length) index = 0</strong></li>
+            <li>Фильтр: <strong>if (filtered.length === 0)</strong> — показать "Не найдено"</li>
+            <li>Форма: <strong>if (name.length &lt; 3)</strong> — показать ошибку</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         6. ЦИКЛЫ
+    ══════════════════════════════════════ -->
+    <section class="section" id="loops">
+      <div class="section-header">
+        <div class="section-icon">🔄</div>
+        <div>
+          <div class="section-title">Циклы — for, forEach, while</div>
+          <div class="section-subtitle">
+            <span class="badge badge-yellow">3% циклы</span>
+            <span class="badge badge-green">6% рендер из массива</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Циклы позволяют обойти массив и сделать что-то с каждым элементом. forEach — самый удобный для массивов объектов.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой вывод чисел</span>
+          <div class="logic-demo">
+            <div class="logic-input-row">
+              <input class="logic-input" type="number" id="loopInput" placeholder="До какого числа? (напр. 10)" min="1" max="50" value="10">
+              <button class="logic-btn" onclick="runLoop('for')">for цикл</button>
+              <button class="logic-btn" style="background:var(--accent2)" onclick="runLoop('while')">while цикл</button>
+            </div>
+            <div class="logic-result" id="loopOutput">
+              <div class="loop-output" id="loopItems"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — Три вида цикла</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">// ── 1. for — классика ──</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i < items.length; i++) {
+  console.<span class="fn">log</span>(items[i].name);
+}
+
+<span class="cm">// ── 2. forEach — рекомендуется ──</span>
+items.<span class="fn">forEach</span>(<span class="kw">function</span>(item) {
+  <span class="kw">const</span> card = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+  card.textContent = item.name;
+  container.<span class="fn">appendChild</span>(card);
+});
+
+<span class="cm">// ── 3. while ──</span>
+<span class="kw">let</span> i = <span class="num">0</span>;
+<span class="kw">while</span> (i < items.length) {
+  console.<span class="fn">log</span>(items[i]);
+  i++;
+}
+
+<span class="cm">// ── map + join для HTML строк ──</span>
+<span class="kw">const</span> tagsHTML = item.tags
+  .<span class="fn">map</span>(t => <span class="str">`&lt;span class="tag"&gt;${t}&lt;/span&gt;`</span>)
+  .<span class="fn">join</span>(<span class="str">''</span>);</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Создай массив из 6 объектов</li>
+            <li>Используй <strong>forEach</strong> чтобы отрисовать карточки</li>
+            <li>Используй <strong>map + join</strong> для тегов внутри карточки</li>
+            <li>Используй <strong>for</strong> для подсчёта / вывода в консоль</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         7. МАССИВЫ И ОБЪЕКТЫ
+    ══════════════════════════════════════ -->
+    <section class="section" id="arrays">
+      <div class="section-header">
+        <div class="section-icon">📦</div>
+        <div>
+          <div class="section-title">Массивы и Объекты</div>
+          <div class="section-subtitle">
+            <span class="badge badge-green">5% массивы/объекты</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Все данные сайта хранятся в массиве объектов. Каждый объект — это карточка. Доступ через <code style="color:#a78bfa">item.name</code>, фильтрация через <code style="color:#a78bfa">filter()</code>, поиск через <code style="color:#a78bfa">find()</code>.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Визуализация массива</span>
+          <div class="array-wrap">
+            <div class="array-viz" id="arrayViz"></div>
+          </div>
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap">
+            <button class="logic-btn" onclick="arrayOp('push')">push() добавить</button>
+            <button class="logic-btn" style="background:var(--red)" onclick="arrayOp('pop')">pop() удалить</button>
+            <button class="logic-btn" style="background:var(--green)" onclick="arrayOp('filter')">filter()</button>
+          </div>
+          <div class="logic-result" id="arrayResult" style="margin-top:12px">Нажми кнопку для демонстрации</div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — Структура данных</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">// ── Массив объектов (данные сайта) ──</span>
+<span class="kw">const</span> products = [
+  {
+    <span class="prop">id</span>: <span class="num">1</span>,
+    <span class="prop">name</span>: <span class="str">'iPhone 15'</span>,
+    <span class="prop">price</span>: <span class="num">129000</span>,
+    <span class="prop">category</span>: <span class="str">'phone'</span>,
+    <span class="prop">tags</span>: [<span class="str">'apple'</span>, <span class="str">'5G'</span>, <span class="str">'iOS'</span>]
+  },
+  {
+    <span class="prop">id</span>: <span class="num">2</span>,
+    <span class="prop">name</span>: <span class="str">'MacBook Pro'</span>,
+    <span class="prop">price</span>: <span class="num">250000</span>,
+    <span class="prop">category</span>: <span class="str">'laptop'</span>,
+    <span class="prop">tags</span>: [<span class="str">'apple'</span>, <span class="str">'M3'</span>, <span class="str">'macOS'</span>]
+  }
+];
+
+<span class="cm">// ── Доступ ──</span>
+products[<span class="num">0</span>].name;  <span class="cm">// 'iPhone 15'</span>
+
+<span class="cm">// ── filter: оставляем нужные ──</span>
+<span class="kw">const</span> phones = products.<span class="fn">filter</span>(p => p.category === <span class="str">'phone'</span>);
+
+<span class="cm">// ── find: первый подходящий ──</span>
+<span class="kw">const</span> item = products.<span class="fn">find</span>(p => p.id === <span class="num">2</span>);
+
+<span class="cm">// ── push / pop ──</span>
+products.<span class="fn">push</span>({ name: <span class="str">'AirPods'</span>, price: <span class="num">25000</span> });
+products.<span class="fn">pop</span>();  <span class="cm">// удалить последний</span></pre>
+        </div>
+
+        <div class="tip-box">
+          💡 <strong>Совет:</strong> В ГОС используй минимум 6 объектов в массиве. Каждый объект должен иметь: name, description, image/emoji, tags (вложенный массив).
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         8. КАРТОЧКИ ИЗ МАССИВА
+    ══════════════════════════════════════ -->
+    <section class="section" id="cards">
+      <div class="section-header">
+        <div class="section-icon">🃏</div>
+        <div>
+          <div class="section-title">Карточки из массива</div>
+          <div class="section-subtitle">
+            <span class="badge badge-green">6% рендер данных</span>
+            <span class="badge badge-blue">4% DOM inject</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>forEach обходит массив → createElement создаёт div → innerHTML заполняет данными → appendChild добавляет на страницу.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример — кликни на карточку</span>
+          <div class="cards-demo" id="cardsDemo"></div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — Рендер карточек</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">// Данные</span>
+<span class="kw">const</span> destinations = [
+  { name: <span class="str">'Tokyo'</span>, emoji: <span class="str">'🗼'</span>, sub: <span class="str">'Япония'</span>, tags: [<span class="str">'Asia'</span>, <span class="str">'Food'</span>] },
+  { name: <span class="str">'Paris'</span>, emoji: <span class="str">'🗽'</span>, sub: <span class="str">'Франция'</span>, tags: [<span class="str">'Europe'</span>, <span class="str">'Art'</span>] },
+];
+
+<span class="cm">// Функция рендеринга</span>
+<span class="kw">function</span> <span class="fn">renderCards</span>(data) {
+  <span class="kw">const</span> container = document.<span class="fn">getElementById</span>(<span class="str">'cardsContainer'</span>);
+  container.innerHTML = <span class="str">''</span>;  <span class="cm">// очищаем</span>
+
+  data.<span class="fn">forEach</span>(<span class="kw">function</span>(item) {
+    <span class="cm">// Создаём элемент</span>
+    <span class="kw">const</span> card = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+    card.className = <span class="str">'card'</span>;
+
+    <span class="cm">// Теги через map</span>
+    <span class="kw">const</span> tagsHTML = item.tags
+      .<span class="fn">map</span>(t => <span class="str">`&lt;span class="tag"&gt;${t}&lt;/span&gt;`</span>)
+      .<span class="fn">join</span>(<span class="str">''</span>);
+
+    <span class="cm">// Заполняем содержимое</span>
+    card.innerHTML = <span class="str">`
+      &lt;div class="card-emoji"&gt;${item.emoji}&lt;/div&gt;
+      &lt;h3&gt;${item.name}&lt;/h3&gt;
+      &lt;p&gt;${item.sub}&lt;/p&gt;
+      &lt;div class="tags"&gt;${tagsHTML}&lt;/div&gt;
+    `</span>;
+
+    <span class="cm">// Клик → modal</span>
+    card.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => <span class="fn">openModal</span>(item));
+    container.<span class="fn">appendChild</span>(card);
+  });
+}
+
+<span class="fn">renderCards</span>(destinations);</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Массив из <strong>6 объектов</strong> своей темы</li>
+            <li>Каждый объект: name, emoji/image, description, tags[]</li>
+            <li>Карточки рендерятся <strong>через JS</strong>, не HTML вручную</li>
+            <li>По клику на карточку — <strong>открывается modal</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         9. DOM MANIPULATION
+    ══════════════════════════════════════ -->
+    <section class="section" id="dom">
+      <div class="section-header">
+        <div class="section-icon">🖥</div>
+        <div>
+          <div class="section-title">DOM Манипуляции</div>
+          <div class="section-subtitle">
+            <span class="badge badge-green">5% создание/удаление</span>
+            <span class="badge badge-blue">5% управление структурой</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>DOM — это дерево элементов страницы. Через JS можно создавать, удалять, изменять элементы прямо в браузере без перезагрузки.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Управляй DOM</span>
+          <div class="dom-controls">
+            <button class="dom-btn add" onclick="domAdd()">＋ Добавить элемент</button>
+            <button class="dom-btn remove" onclick="domRemove()">－ Удалить последний</button>
+            <button class="dom-btn update" onclick="domUpdate()">✏ Обновить первый</button>
+          </div>
+          <div class="dom-demo-area" id="domArea">
+            <div class="dom-el" onclick="this.remove()">Элемент 1</div>
+            <div class="dom-el" onclick="this.remove()">Элемент 2</div>
+            <div class="dom-el" onclick="this.remove()">Элемент 3</div>
+          </div>
+          <div style="font-size:12px; color:var(--text2); margin-top:8px">💡 Кликни на элемент чтобы удалить его</div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — DOM API</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">// ── Получение элементов ──</span>
+<span class="kw">const</span> el = document.<span class="fn">getElementById</span>(<span class="str">'myId'</span>);
+<span class="kw">const</span> els = document.<span class="fn">querySelectorAll</span>(<span class="str">'.card'</span>);
+
+<span class="cm">// ── Создание ──</span>
+<span class="kw">const</span> div = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+div.className = <span class="str">'card'</span>;
+div.textContent = <span class="str">'Новый элемент'</span>;
+div.innerHTML = <span class="str">`&lt;h3&gt;Заголовок&lt;/h3&gt;&lt;p&gt;Текст&lt;/p&gt;`</span>;
+container.<span class="fn">appendChild</span>(div);
+
+<span class="cm">// ── Удаление ──</span>
+el.<span class="fn">remove</span>();           <span class="cm">// удалить сам элемент</span>
+container.innerHTML = <span class="str">''</span>;  <span class="cm">// очистить контейнер</span>
+
+<span class="cm">// ── Изменение ──</span>
+el.textContent = <span class="str">'Новый текст'</span>;
+el.style.color = <span class="str">'red'</span>;
+el.classList.<span class="fn">add</span>(<span class="str">'active'</span>);
+el.classList.<span class="fn">remove</span>(<span class="str">'hidden'</span>);
+el.classList.<span class="fn">toggle</span>(<span class="str">'dark'</span>);
+el.setAttribute(<span class="str">'data-id'</span>, <span class="num">5</span>);</pre>
+        </div>
+
+        <div class="grid-2">
+          <div class="task-box">
+            <h4>📝 Задание</h4>
+            <ul>
+              <li>Рендер карточек через <strong>createElement</strong></li>
+              <li>Modal: <strong>classList.remove('hidden')</strong></li>
+              <li>Dark mode: <strong>classList.toggle('dark')</strong></li>
+              <li>Filter: <strong>container.innerHTML = ''</strong></li>
+            </ul>
+          </div>
+          <div class="tip-box">
+            💡 <strong>Самый частый паттерн:</strong> очистить контейнер (<code>innerHTML = ''</code>), потом заново отрисовать через forEach.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         10. EVENT LISTENERS
+    ══════════════════════════════════════ -->
+    <section class="section" id="events">
+      <div class="section-header">
+        <div class="section-icon">👂</div>
+        <div>
+          <div class="section-title">Обработка событий</div>
+          <div class="section-subtitle">
+            <span class="badge badge-yellow">4% click</span>
+            <span class="badge badge-blue">3% input/change</span>
+            <span class="badge badge-purple">3% addEventListener</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>addEventListener позволяет реагировать на действия пользователя: клики, ввод текста, изменение селекта, наведение мыши.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Все виды событий</span>
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <div>
+              <button class="logic-btn" id="clickDemo">Click меня</button>
+              <span class="logic-result" id="clickResult" style="display:inline-block; margin-left:12px; padding:8px 16px; min-height:auto">—</span>
+            </div>
+            <div>
+              <input class="logic-input" id="inputDemo" placeholder="Начни печатать...">
+              <span class="logic-result" id="inputResult" style="display:inline-block; margin-left:12px; padding:8px 16px; min-height:auto">—</span>
+            </div>
+            <div>
+              <select class="logic-input" id="selectDemo" style="cursor:pointer">
+                <option value="">— Выбери язык —</option>
+                <option value="HTML">HTML</option>
+                <option value="CSS">CSS</option>
+                <option value="JavaScript">JavaScript</option>
+              </select>
+              <span class="logic-result" id="selectResult" style="display:inline-block; margin-left:12px; padding:8px 16px; min-height:auto">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — addEventListener</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">// ── Click событие ──</span>
+<span class="kw">const</span> btn = document.<span class="fn">getElementById</span>(<span class="str">'btn'</span>);
+btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">function</span>() {
+  console.<span class="fn">log</span>(<span class="str">'Кнопка нажата!'</span>);
+});
+
+<span class="cm">// ── Input событие (при каждом символе) ──</span>
+<span class="kw">const</span> input = document.<span class="fn">getElementById</span>(<span class="str">'search'</span>);
+input.<span class="fn">addEventListener</span>(<span class="str">'input'</span>, <span class="kw">function</span>() {
+  <span class="kw">const</span> query = input.value.<span class="fn">toLowerCase</span>();
+  <span class="fn">filterCards</span>(query);
+});
+
+<span class="cm">// ── Change событие (select/checkbox) ──</span>
+<span class="kw">const</span> select = document.<span class="fn">getElementById</span>(<span class="str">'category'</span>);
+select.<span class="fn">addEventListener</span>(<span class="str">'change'</span>, <span class="kw">function</span>() {
+  <span class="kw">const</span> value = select.value;
+  <span class="fn">filterByCategory</span>(value);
+});
+
+<span class="cm">// ── Клик на фон (закрыть modal) ──</span>
+modal.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">function</span>(e) {
+  <span class="kw">if</span> (e.target === modal) <span class="fn">closeModal</span>();
+});</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Кнопки dark mode, prev/next carousel — через <strong>addEventListener('click')</strong></li>
+            <li>Поле поиска — через <strong>addEventListener('input')</strong></li>
+            <li>Закрытие modal на фон — через <strong>e.target === modal</strong></li>
+            <li>Никогда не использовать onclick="" в HTML — только addEventListener в JS</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         11. DARK MODE
+    ══════════════════════════════════════ -->
+    <section class="section" id="darkmode">
+      <div class="section-header">
+        <div class="section-icon">🌙</div>
+        <div>
+          <div class="section-title">Dark Mode Toggle</div>
+          <div class="section-subtitle">
+            <span class="badge badge-green">5% баллов</span>
+            <span class="badge badge-blue">Сложность ⭐</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Добавляем/убираем класс <code style="color:#a78bfa">dark</code> на body. CSS переменные автоматически меняют всю палитру цветов.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div class="dm-demo" id="dmDemo">
+            <button class="dm-btn" onclick="toggleDemoTheme()">🌙 Dark Mode</button>
+            <div class="dm-card">
+              <strong>Карточка продукта</strong>
+              <p style="font-size:13px; color:#666; margin-top:4px">Это обычная карточка, которая меняет цвет вместе с темой страницы.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">CSS + JavaScript</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">/* CSS */</span>
+<span class="prop">:root</span> { <span class="prop">--bg</span>: <span class="str">#ffffff</span>; <span class="prop">--text</span>: <span class="str">#000</span>; <span class="prop">--card</span>: <span class="str">#f0f0f0</span>; }
+
+<span class="prop">body.dark</span> { <span class="prop">--bg</span>: <span class="str">#121212</span>; <span class="prop">--text</span>: <span class="str">#fff</span>; <span class="prop">--card</span>: <span class="str">#1e1e1e</span>; }
+
+<span class="prop">body</span> { <span class="prop">background</span>: <span class="fn">var</span>(--bg); <span class="prop">color</span>: <span class="fn">var</span>(--text); <span class="prop">transition</span>: <span class="str">0.3s</span>; }
+<span class="prop">.card</span> { <span class="prop">background</span>: <span class="fn">var</span>(--card); }
+
+<span class="cm">/* JavaScript */</span>
+<span class="kw">const</span> btn = document.<span class="fn">getElementById</span>(<span class="str">'darkBtn'</span>);
+
+btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">function</span>() {
+  document.body.classList.<span class="fn">toggle</span>(<span class="str">'dark'</span>);
+
+  <span class="kw">if</span> (document.body.classList.<span class="fn">contains</span>(<span class="str">'dark'</span>)) {
+    btn.textContent = <span class="str">'☀️ Light Mode'</span>;
+  } <span class="kw">else</span> {
+    btn.textContent = <span class="str">'🌙 Dark Mode'</span>;
+  }
+});</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Кнопка Dark Mode — в header (заметная)</li>
+            <li>CSS переменные для всех цветов — <strong>:root { --bg, --text, --card }</strong></li>
+            <li>Кнопка меняет текст: <strong>🌙 Dark ↔ ☀️ Light</strong></li>
+            <li>transition: 0.3s на body для плавности</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         12. MODAL
+    ══════════════════════════════════════ -->
+    <section class="section" id="modal">
+      <div class="section-header">
+        <div class="section-icon">🪟</div>
+        <div>
+          <div class="section-title">Modal Window</div>
+          <div class="section-subtitle">
+            <span class="badge badge-green">5% баллов</span>
+            <span class="badge badge-yellow">Сложность ⭐⭐</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Modal — скрытый div с position: fixed. Открывается по клику (добавляем класс open), закрывается кнопкой ✕ или кликом на затемнённый фон.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div style="display:flex; gap:12px; flex-wrap:wrap">
+            <button class="modal-demo-btn" onclick="openDemoModal('Tokyo','🗼','Столица Японии. Мегаполис 14 млн человек. Смесь традиций и будущего.')">🗼 Tokyo</button>
+            <button class="modal-demo-btn" onclick="openDemoModal('Paris','🗽','Столица Франции. Эйфелева башня, Лувр, лучшая кухня Европы.')">🗽 Paris</button>
+            <button class="modal-demo-btn" onclick="openDemoModal('Dubai','🏙️','Самый футуристический город ОАЭ. Небоскрёбы и пустыня.')">🏙️ Dubai</button>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">HTML + CSS + JS</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">&lt;!-- HTML --&gt;</span>
+&lt;<span class="tag">div</span> <span class="attr">id</span>=<span class="str">"modal"</span> <span class="attr">class</span>=<span class="str">"modal-overlay"</span>&gt;
+  &lt;<span class="tag">div</span> <span class="attr">class</span>=<span class="str">"modal-box"</span>&gt;
+    &lt;<span class="tag">button</span> <span class="attr">id</span>=<span class="str">"closeBtn"</span>&gt;✕&lt;/<span class="tag">button</span>&gt;
+    &lt;<span class="tag">h3</span> <span class="attr">id</span>=<span class="str">"modalTitle"</span>&gt;&lt;/<span class="tag">h3</span>&gt;
+    &lt;<span class="tag">p</span> <span class="attr">id</span>=<span class="str">"modalDesc"</span>&gt;&lt;/<span class="tag">p</span>&gt;
+  &lt;/<span class="tag">div</span>&gt;
+&lt;/<span class="tag">div</span>&gt;
+
+<span class="cm">/* CSS */</span>
+<span class="prop">.modal-overlay</span> { <span class="prop">display</span>: none; <span class="prop">position</span>: fixed;
+  <span class="prop">inset</span>: <span class="num">0</span>; <span class="prop">background</span>: <span class="fn">rgba</span>(<span class="num">0,0,0,0.7</span>);
+  <span class="prop">z-index</span>: <span class="num">999</span>; <span class="prop">align-items</span>: center; <span class="prop">justify-content</span>: center; }
+<span class="prop">.modal-overlay.open</span> { <span class="prop">display</span>: flex; }
+
+<span class="cm">// JavaScript</span>
+<span class="kw">const</span> modal = document.<span class="fn">getElementById</span>(<span class="str">'modal'</span>);
+
+<span class="kw">function</span> <span class="fn">openModal</span>(item) {
+  document.<span class="fn">getElementById</span>(<span class="str">'modalTitle'</span>).textContent = item.name;
+  document.<span class="fn">getElementById</span>(<span class="str">'modalDesc'</span>).textContent = item.description;
+  modal.classList.<span class="fn">add</span>(<span class="str">'open'</span>);
+}
+
+document.<span class="fn">getElementById</span>(<span class="str">'closeBtn'</span>)
+  .<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => modal.classList.<span class="fn">remove</span>(<span class="str">'open'</span>));
+
+modal.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (e) => {
+  <span class="kw">if</span> (e.target === modal) modal.classList.<span class="fn">remove</span>(<span class="str">'open'</span>);
+});</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Modal заполняется данными из объекта (не хардкод)</li>
+            <li>Закрывается кнопкой <strong>✕</strong> и кликом на фон</li>
+            <li>position: fixed, z-index выше всего остального</li>
+            <li><strong>Бонус:</strong> анимация появления через @keyframes</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         13. SEARCH / FILTER
+    ══════════════════════════════════════ -->
+    <section class="section" id="filter">
+      <div class="section-header">
+        <div class="section-icon">🔍</div>
+        <div>
+          <div class="section-title">Search / Filter</div>
+          <div class="section-subtitle">
+            <span class="badge badge-green">5% баллов</span>
+            <span class="badge badge-yellow">Сложность ⭐⭐</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Слушаем событие <code style="color:#a78bfa">input</code>. При каждом символе фильтруем массив через <code style="color:#a78bfa">filter()</code> и перерисовываем элементы.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="search-input" id="demoSearch" placeholder="Введи название города...">
+          </div>
+          <div class="search-cards" id="searchCards"></div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — filter + input</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="kw">const</span> cities = [
+  { name: <span class="str">'Tokyo'</span>, emoji: <span class="str">'🗼'</span> },
+  { name: <span class="str">'Paris'</span>, emoji: <span class="str">'🗽'</span> },
+  { name: <span class="str">'London'</span>, emoji: <span class="str">'🎡'</span> },
+  { name: <span class="str">'Dubai'</span>, emoji: <span class="str">'🏙️'</span> },
+];
+
+<span class="kw">function</span> <span class="fn">renderSearchCards</span>(data) {
+  container.innerHTML = <span class="str">''</span>;
+
+  <span class="kw">if</span> (data.length === <span class="num">0</span>) {
+    container.innerHTML = <span class="str">'&lt;p&gt;Ничего не найдено 😔&lt;/p&gt;'</span>;
+    <span class="kw">return</span>;
+  }
+
+  data.<span class="fn">forEach</span>(<span class="kw">function</span>(item) {
+    <span class="kw">const</span> card = document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+    card.className = <span class="str">'card'</span>;
+    card.textContent = item.emoji + <span class="str">' '</span> + item.name;
+    container.<span class="fn">appendChild</span>(card);
+  });
+}
+
+<span class="cm">// ⬇ Главная логика</span>
+searchInput.<span class="fn">addEventListener</span>(<span class="str">'input'</span>, <span class="kw">function</span>() {
+  <span class="kw">const</span> q = searchInput.value.<span class="fn">toLowerCase</span>().<span class="fn">trim</span>();
+  <span class="kw">const</span> filtered = cities.<span class="fn">filter</span>(<span class="kw">function</span>(item) {
+    <span class="kw">return</span> item.name.<span class="fn">toLowerCase</span>().<span class="fn">includes</span>(q);
+  });
+  <span class="fn">renderSearchCards</span>(filtered);
+});
+
+<span class="fn">renderSearchCards</span>(cities);</pre>
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>При пустом поиске показывать <strong>все карточки</strong></li>
+            <li>Если ничего не найдено — <strong>"Ничего не найдено"</strong></li>
+            <li><strong>toLowerCase()</strong> — поиск без учёта регистра</li>
+            <li>Бонус: фильтр по категории через select + change событие</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         14. CAROUSEL
+    ══════════════════════════════════════ -->
+    <section class="section" id="carousel">
+      <div class="section-header">
+        <div class="section-icon">🎠</div>
+        <div>
+          <div class="section-title">Carousel / Slider</div>
+          <div class="section-subtitle">
+            <span class="badge badge-green">5% баллов</span>
+            <span class="badge badge-red">Сложность ⭐⭐⭐</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Переменная <code style="color:#a78bfa">currentIndex</code> хранит номер текущего слайда. Кнопки prev/next меняют его и перерисовывают слайд. Границы — если вышли, возвращаемся с другой стороны.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div class="carousel-demo">
+            <div class="carousel-slide" id="carouselSlide"></div>
+            <div class="carousel-controls">
+              <button class="carousel-btn" id="carouselPrev">◀</button>
+              <span class="carousel-counter" id="carouselCounter"></span>
+              <button class="carousel-btn" id="carouselNext">▶</button>
+            </div>
+            <div class="carousel-dots" id="carouselDots"></div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — Carousel</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="kw">const</span> slides = [
+  { emoji: <span class="str">'🗼'</span>, title: <span class="str">'Tokyo'</span>, sub: <span class="str">'Япония'</span> },
+  { emoji: <span class="str">'🗽'</span>, title: <span class="str">'Paris'</span>, sub: <span class="str">'Франция'</span> },
+  { emoji: <span class="str">'🏙️'</span>, title: <span class="str">'Dubai'</span>, sub: <span class="str">'ОАЭ'</span> },
+];
+
+<span class="kw">let</span> currentIndex = <span class="num">0</span>;  <span class="cm">// текущий слайд</span>
+
+<span class="kw">function</span> <span class="fn">showSlide</span>() {
+  <span class="kw">const</span> item = slides[currentIndex];
+  slide.innerHTML = <span class="str">`
+    &lt;div class="slide-emoji"&gt;${item.emoji}&lt;/div&gt;
+    &lt;h3 class="slide-title"&gt;${item.title}&lt;/h3&gt;
+    &lt;p class="slide-sub"&gt;${item.sub}&lt;/p&gt;
+  `</span>;
+  counter.textContent = (currentIndex + <span class="num">1</span>) + <span class="str">' / '</span> + slides.length;
+}
+
+<span class="cm">// Следующий</span>
+nextBtn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">function</span>() {
+  currentIndex++;
+  <span class="kw">if</span> (currentIndex >= slides.length) currentIndex = <span class="num">0</span>;
+  <span class="fn">showSlide</span>();
+});
+
+<span class="cm">// Предыдущий</span>
+prevBtn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">function</span>() {
+  currentIndex--;
+  <span class="kw">if</span> (currentIndex < <span class="num">0</span>) currentIndex = slides.length - <span class="num">1</span>;
+  <span class="fn">showSlide</span>();
+});
+
+<span class="fn">showSlide</span>();  <span class="cm">// показать первый</span></pre>
+        </div>
+
+        <div class="warn-box">
+          ⚠️ <strong>Главное:</strong> currentIndex — просто число. Next: +1, Prev: -1. Если >= длины → 0. Если < 0 → длина-1.
+        </div>
+
+        <div class="task-box">
+          <h4>📝 Задание</h4>
+          <ul>
+            <li>Массив из <strong>5+ слайдов</strong></li>
+            <li>Кнопки prev/next работают с <strong>wrap-around</strong> (закольцованы)</li>
+            <li>Счётчик: <strong>"2 / 5"</strong></li>
+            <li>Бонус: <strong>точки-индикаторы</strong> (dots) внизу</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         15. ACCORDION
+    ══════════════════════════════════════ -->
+    <section class="section" id="accordion">
+      <div class="section-header">
+        <div class="section-icon">📂</div>
+        <div>
+          <div class="section-title">Accordion (раскрывашка)</div>
+          <div class="section-subtitle">
+            <span class="badge badge-purple">Бонус</span>
+            <span class="badge badge-yellow">Сложность ⭐⭐</span>
+            Часто используется для FAQ
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Клик на заголовок добавляет класс <code style="color:#a78bfa">open</code> телу. CSS анимирует высоту через <code style="color:#a78bfa">max-height</code> от 0 до нужного значения.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div class="accordion-item">
+            <button class="accordion-header" onclick="toggleAccordion(this)">
+              🌙 Как сделать Dark Mode? <span class="arrow">▼</span>
+            </button>
+            <div class="accordion-body">
+              <p>Добавь класс dark на body через classList.toggle. В CSS определи переменные для светлой и тёмной темы в :root и body.dark.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-header" onclick="toggleAccordion(this)">
+              🎠 Как работает карусель? <span class="arrow">▼</span>
+            </button>
+            <div class="accordion-body">
+              <p>Храни текущий индекс в переменной currentIndex. Кнопка Next: currentIndex++, затем проверь если >= длина → currentIndex = 0. Prev: currentIndex--, если < 0 → currentIndex = длина-1.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-header" onclick="toggleAccordion(this)">
+              🔍 Как сделать поиск? <span class="arrow">▼</span>
+            </button>
+            <div class="accordion-body">
+              <p>Слушай событие input на текстовом поле. В обработчике: получи значение, приведи к нижнему регистру, примени filter() к массиву с includes(), перерисуй карточки.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-header" onclick="toggleAccordion(this)">
+              🪟 Как закрыть modal кликом на фон? <span class="arrow">▼</span>
+            </button>
+            <div class="accordion-body">
+              <p>Повесь addEventListener('click') на overlay (фоновый div). Внутри проверь: if (event.target === overlay) closeModal(). Клик на содержимое modal не будет равен overlay.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">CSS + JavaScript</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">/* CSS */</span>
+<span class="prop">.accordion-body</span> {
+  <span class="prop">max-height</span>: <span class="num">0</span>;
+  <span class="prop">overflow</span>: hidden;
+  <span class="prop">transition</span>: <span class="str">max-height 0.3s ease</span>;
+}
+<span class="prop">.accordion-body.open</span> { <span class="prop">max-height</span>: <span class="num">300px</span>; }
+<span class="prop">.arrow.open</span> { <span class="prop">transform</span>: <span class="fn">rotate</span>(<span class="num">180deg</span>); <span class="prop">transition</span>: <span class="str">0.3s</span>; }
+
+<span class="cm">// JavaScript</span>
+<span class="kw">function</span> <span class="fn">toggleAccordion</span>(header) {
+  <span class="kw">const</span> body = header.nextElementSibling;
+  <span class="kw">const</span> isOpen = body.classList.<span class="fn">contains</span>(<span class="str">'open'</span>);
+
+  <span class="cm">// Закрыть все</span>
+  document.<span class="fn">querySelectorAll</span>(<span class="str">'.accordion-body'</span>)
+    .<span class="fn">forEach</span>(b => b.classList.<span class="fn">remove</span>(<span class="str">'open'</span>));
+
+  <span class="cm">// Открыть нажатый (если был закрыт)</span>
+  <span class="kw">if</span> (!isOpen) body.classList.<span class="fn">add</span>(<span class="str">'open'</span>);
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         16. TABS
+    ══════════════════════════════════════ -->
+    <section class="section" id="tabs">
+      <div class="section-header">
+        <div class="section-icon">📑</div>
+        <div>
+          <div class="section-title">Tab Навигация</div>
+          <div class="section-subtitle">
+            <span class="badge badge-purple">Бонус</span>
+            <span class="badge badge-yellow">Сложность ⭐⭐</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Убираем класс active у всех кнопок и контентов, затем добавляем active нажатой кнопке и нужному контенту.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab('html', this)">HTML</button>
+            <button class="tab-btn" onclick="switchTab('css', this)">CSS</button>
+            <button class="tab-btn" onclick="switchTab('js', this)">JavaScript</button>
+          </div>
+          <div class="tab-content active" id="tab-html">
+            <strong>HTML</strong> — язык разметки. Определяет структуру и содержимое страницы. Используй семантические теги: header, main, section, footer.
+          </div>
+          <div class="tab-content" id="tab-css">
+            <strong>CSS</strong> — язык стилей. Определяет внешний вид элементов. Flexbox и Grid — для лейаута. @media — для адаптивности.
+          </div>
+          <div class="tab-content" id="tab-js">
+            <strong>JavaScript</strong> — язык программирования. Добавляет интерактивность. DOM, события, массивы, функции — основа ГОС.
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — Tabs</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="kw">function</span> <span class="fn">switchTab</span>(tabId, clickedBtn) {
+  <span class="cm">// Снять active у всех кнопок и контентов</span>
+  document.<span class="fn">querySelectorAll</span>(<span class="str">'.tab-btn'</span>)
+    .<span class="fn">forEach</span>(b => b.classList.<span class="fn">remove</span>(<span class="str">'active'</span>));
+  document.<span class="fn">querySelectorAll</span>(<span class="str">'.tab-content'</span>)
+    .<span class="fn">forEach</span>(c => c.classList.<span class="fn">remove</span>(<span class="str">'active'</span>));
+
+  <span class="cm">// Добавить active нужным</span>
+  clickedBtn.classList.<span class="fn">add</span>(<span class="str">'active'</span>);
+  document.<span class="fn">getElementById</span>(<span class="str">'tab-'</span> + tabId).classList.<span class="fn">add</span>(<span class="str">'active'</span>);
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         17. COUNTER
+    ══════════════════════════════════════ -->
+    <section class="section" id="counter">
+      <div class="section-header">
+        <div class="section-icon">🔢</div>
+        <div>
+          <div class="section-title">Counter +/−</div>
+          <div class="section-subtitle">
+            <span class="badge badge-purple">Бонус</span>
+            <span class="badge badge-blue">Сложность ⭐</span>
+            Хорошо показывает работу переменных
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Просто переменная <code style="color:#a78bfa">count</code>. Кнопки меняют её и обновляют textContent элемента.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div class="counter-demo">
+            <button class="counter-btn" onclick="changeCount(-1)">−</button>
+            <div class="counter-num" id="counterNum">0</div>
+            <button class="counter-btn" onclick="changeCount(1)">+</button>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="kw">let</span> count = <span class="num">0</span>;
+
+<span class="kw">function</span> <span class="fn">changeCount</span>(direction) {
+  count += direction;
+
+  <span class="cm">// Не уходить в минус</span>
+  <span class="kw">if</span> (count < <span class="num">0</span>) count = <span class="num">0</span>;
+
+  <span class="cm">// Обновить DOM</span>
+  document.<span class="fn">getElementById</span>(<span class="str">'counterNum'</span>).textContent = count;
+}
+
+document.<span class="fn">getElementById</span>(<span class="str">'plus'</span>).<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => <span class="fn">changeCount</span>(<span class="num">1</span>));
+document.<span class="fn">getElementById</span>(<span class="str">'minus'</span>).<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => <span class="fn">changeCount</span>(-<span class="num">1</span>));</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         18. HOVER EFFECTS
+    ══════════════════════════════════════ -->
+    <section class="section" id="hover">
+      <div class="section-header">
+        <div class="section-icon">✨</div>
+        <div>
+          <div class="section-title">Hover Effects</div>
+          <div class="section-subtitle">
+            <span class="badge badge-yellow">3% стилизация</span>
+            <span class="badge badge-blue">Сложность ⭐</span>
+            Чистый CSS, без JS
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Всё делается в CSS через псевдокласс <code style="color:#a78bfa">:hover</code> и свойство <code style="color:#a78bfa">transition</code> для плавности.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример — наведи мышь</span>
+          <div class="hover-grid">
+            <div class="hover-box h1">Подъём + тень</div>
+            <div class="hover-box h2">Border fill</div>
+            <div class="hover-box h3">Glow + scale</div>
+            <div class="hover-box h4">Rotate</div>
+            <div class="hover-box h5">Letter spacing</div>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">CSS — 5 эффектов hover</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="prop">.card</span> {
+  <span class="prop">transition</span>: <span class="str">all 0.3s ease</span>;  <span class="cm">/* ОБЯЗАТЕЛЬНО */</span>
+}
+
+<span class="cm">/* 1. Подъём */</span>
+<span class="prop">.card:hover</span> { <span class="prop">transform</span>: <span class="fn">translateY</span>(<span class="str">-4px</span>); }
+
+<span class="cm">/* 2. Тень */</span>
+<span class="prop">.card:hover</span> { <span class="prop">box-shadow</span>: <span class="num">0 12px 32px</span> <span class="fn">rgba</span>(<span class="num">0,0,0,0.2</span>); }
+
+<span class="cm">/* 3. Scale */</span>
+<span class="prop">.card:hover</span> { <span class="prop">transform</span>: <span class="fn">scale</span>(<span class="num">1.05</span>); }
+
+<span class="cm">/* 4. Смена цвета */</span>
+<span class="prop">.btn:hover</span> { <span class="prop">background</span>: <span class="str">#5b21b6</span>; }
+
+<span class="cm">/* 5. Border появляется */</span>
+<span class="prop">.card</span> { <span class="prop">border</span>: <span class="str">2px solid transparent</span>; }
+<span class="prop">.card:hover</span> { <span class="prop">border-color</span>: <span class="str">#7c3aed</span>; }</pre>
+        </div>
+
+        <div class="tip-box">
+          💡 <strong>Совет:</strong> transition всегда ставь на базовый элемент (.card), не на :hover. Так анимация работает и при наведении, и при убирании мыши.
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         19. FORM VALIDATION
+    ══════════════════════════════════════ -->
+    <section class="section" id="form">
+      <div class="section-header">
+        <div class="section-icon">📝</div>
+        <div>
+          <div class="section-title">Form & Input Validation</div>
+          <div class="section-subtitle">
+            <span class="badge badge-yellow">3% input события</span>
+            <span class="badge badge-purple">Бонус</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Слушаем событие <code style="color:#a78bfa">input</code> или <code style="color:#a78bfa">submit</code>. Проверяем значение через if/else и добавляем классы error/success.</p>
+
+        <div class="demo-box">
+          <span class="demo-label">▶ Живой пример</span>
+          <div class="form-demo">
+            <div class="form-group">
+              <label for="nameInput">Имя (минимум 3 символа)</label>
+              <input class="form-input" type="text" id="nameInput" placeholder="Введи имя..." oninput="validateName()">
+              <span class="error-msg" id="nameMsg"></span>
+            </div>
+            <div class="form-group">
+              <label for="emailInput">Email</label>
+              <input class="form-input" type="email" id="emailInput" placeholder="example@mail.com" oninput="validateEmail()">
+              <span class="error-msg" id="emailMsg"></span>
+            </div>
+            <button class="submit-btn" onclick="submitForm()">Отправить</button>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">JavaScript — Валидация</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="kw">function</span> <span class="fn">validateName</span>() {
+  <span class="kw">const</span> input = document.<span class="fn">getElementById</span>(<span class="str">'nameInput'</span>);
+  <span class="kw">const</span> msg = document.<span class="fn">getElementById</span>(<span class="str">'nameMsg'</span>);
+
+  <span class="kw">if</span> (input.value.length < <span class="num">3</span>) {
+    input.className = <span class="str">'form-input error'</span>;
+    msg.textContent = <span class="str">'❌ Минимум 3 символа'</span>;
+    msg.className = <span class="str">'error-msg'</span>;
+  } <span class="kw">else</span> {
+    input.className = <span class="str">'form-input success'</span>;
+    msg.textContent = <span class="str">'✅ Отлично!'</span>;
+    msg.className = <span class="str">'success-msg'</span>;
+  }
+}
+
+<span class="kw">function</span> <span class="fn">validateEmail</span>() {
+  <span class="kw">const</span> input = document.<span class="fn">getElementById</span>(<span class="str">'emailInput'</span>);
+  <span class="kw">const</span> msg = document.<span class="fn">getElementById</span>(<span class="str">'emailMsg'</span>);
+
+  <span class="kw">if</span> (!input.value.<span class="fn">includes</span>(<span class="str">'@'</span>)) {
+    input.className = <span class="str">'form-input error'</span>;
+    msg.textContent = <span class="str">'❌ Неверный формат email'</span>;
+  } <span class="kw">else</span> {
+    input.className = <span class="str">'form-input success'</span>;
+    msg.textContent = <span class="str">'✅ Email верный!'</span>;
+  }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         20. ГОС ШАБЛОН
+    ══════════════════════════════════════ -->
+    <section class="section" id="template">
+      <div class="section-header">
+        <div class="section-icon">📄</div>
+        <div>
+          <div class="section-title">Шаблон ГОС страницы</div>
+          <div class="section-subtitle">Готовая структура — подставь свою тему</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>Принцип</h3>
+        <p>Это скелет твоего ГОС проекта. Скопируй структуру, замени данные на свою тему, добавь все фичи из критериев.</p>
+
+        <div class="template-preview">
+          <div class="tpl-nav">
+            <span class="tpl-nav-title">🌍 Travel World</span>
+            <div class="tpl-nav-links">
+              <span>Home</span>
+              <span>Cards</span>
+              <span>About</span>
+              <span>🌙</span>
+            </div>
+          </div>
+          <div class="tpl-hero">
+            <h2>Открой мир вместе с нами</h2>
+            <p>Лучшие направления для путешествий</p>
+          </div>
+          <div style="padding:0 20px 10px">
+            <input class="form-input" placeholder="🔍 Поиск..." style="margin:0; border-radius:8px; padding:10px; font-size:13px">
+          </div>
+          <div class="tpl-cards" id="tplCards"></div>
+          <div class="tpl-footer">© 2024 Travel World. Все права защищены.</div>
+        </div>
+
+        <div class="code-block" style="margin-top:20px">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-lang">HTML — Полная структура ГОС проекта</span>
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+          </div>
+          <pre><span class="cm">&lt;!DOCTYPE html&gt;</span>
+&lt;<span class="tag">html</span> <span class="attr">lang</span>=<span class="str">"ru"</span>&gt;
+&lt;<span class="tag">head</span>&gt;
+  &lt;<span class="tag">meta</span> <span class="attr">charset</span>=<span class="str">"UTF-8"</span>&gt;
+  &lt;<span class="tag">meta</span> <span class="attr">name</span>=<span class="str">"viewport"</span> <span class="attr">content</span>=<span class="str">"width=device-width, initial-scale=1.0"</span>&gt;
+  &lt;<span class="tag">title</span>&gt;Моя тема&lt;/<span class="tag">title</span>&gt;
+  &lt;<span class="tag">link</span> <span class="attr">rel</span>=<span class="str">"stylesheet"</span> <span class="attr">href</span>=<span class="str">"style.css"</span>&gt;
+&lt;/<span class="tag">head</span>&gt;
+&lt;<span class="tag">body</span>&gt;
+
+&lt;<span class="tag">header</span>&gt;
+  &lt;<span class="tag">nav</span>&gt;
+    &lt;<span class="tag">a</span> <span class="attr">href</span>=<span class="str">"#"</span>&gt;🌍 MyBrand&lt;/<span class="tag">a</span>&gt;
+    &lt;<span class="tag">div</span> <span class="attr">class</span>=<span class="str">"nav-links"</span>&gt;
+      &lt;<span class="tag">a</span> <span class="attr">href</span>=<span class="str">"#cards"</span>&gt;Каталог&lt;/<span class="tag">a</span>&gt;
+      &lt;<span class="tag">button</span> <span class="attr">id</span>=<span class="str">"darkBtn"</span>&gt;🌙&lt;/<span class="tag">button</span>&gt;
+    &lt;/<span class="tag">div</span>&gt;
+  &lt;/<span class="tag">nav</span>&gt;
+&lt;/<span class="tag">header</span>&gt;
+
+&lt;<span class="tag">main</span>&gt;
+  &lt;<span class="tag">section</span> <span class="attr">id</span>=<span class="str">"hero"</span>&gt;
+    &lt;<span class="tag">h1</span>&gt;Заголовок сайта&lt;/<span class="tag">h1</span>&gt;
+    &lt;<span class="tag">p</span>&gt;Описание&lt;/<span class="tag">p</span>&gt;
+    &lt;<span class="tag">button</span> <span class="attr">id</span>=<span class="str">"heroBtn"</span>&gt;Кнопка&lt;/<span class="tag">button</span>&gt;
+  &lt;/<span class="tag">section</span>&gt;
+
+  &lt;<span class="tag">section</span> <span class="attr">id</span>=<span class="str">"carousel"</span>&gt;
+    &lt;<span class="tag">div</span> <span class="attr">id</span>=<span class="str">"slide"</span>&gt;&lt;/<span class="tag">div</span>&gt;
+    &lt;<span class="tag">button</span> <span class="attr">id</span>=<span class="str">"prev"</span>&gt;◀&lt;/<span class="tag">button</span>&gt;
+    &lt;<span class="tag">button</span> <span class="attr">id</span>=<span class="str">"next"</span>&gt;▶&lt;/<span class="tag">button</span>&gt;
+  &lt;/<span class="tag">section</span>&gt;
+
+  &lt;<span class="tag">section</span> <span class="attr">id</span>=<span class="str">"cards"</span>&gt;
+    &lt;<span class="tag">input</span> <span class="attr">id</span>=<span class="str">"search"</span> <span class="attr">placeholder</span>=<span class="str">"Поиск..."</span>&gt;
+    &lt;<span class="tag">div</span> <span class="attr">id</span>=<span class="str">"container"</span>&gt;&lt;/<span class="tag">div</span>&gt;
+  &lt;/<span class="tag">section</span>&gt;
+&lt;/<span class="tag">main</span>&gt;
+
+<span class="cm">&lt;!-- Modal --&gt;</span>
+&lt;<span class="tag">div</span> <span class="attr">id</span>=<span class="str">"modal"</span> <span class="attr">class</span>=<span class="str">"modal-overlay"</span>&gt;
+  &lt;<span class="tag">div</span> <span class="attr">class</span>=<span class="str">"modal-content"</span>&gt;
+    &lt;<span class="tag">button</span> <span class="attr">id</span>=<span class="str">"closeModal"</span>&gt;✕&lt;/<span class="tag">button</span>&gt;
+    &lt;<span class="tag">h2</span> <span class="attr">id</span>=<span class="str">"modalTitle"</span>&gt;&lt;/<span class="tag">h2</span>&gt;
+    &lt;<span class="tag">p</span> <span class="attr">id</span>=<span class="str">"modalDesc"</span>&gt;&lt;/<span class="tag">p</span>&gt;
+  &lt;/<span class="tag">div</span>&gt;
+&lt;/<span class="tag">div</span>&gt;
+
+&lt;<span class="tag">footer</span>&gt;&lt;<span class="tag">p</span>&gt;&copy; 2024 MyBrand&lt;/<span class="tag">p</span>&gt;&lt;/<span class="tag">footer</span>&gt;
+&lt;<span class="tag">script</span> <span class="attr">src</span>=<span class="str">"script.js"</span>&gt;&lt;/<span class="tag">script</span>&gt;
+&lt;/<span class="tag">body</span>&gt;
+&lt;/<span class="tag">html</span>&gt;</pre>
+        </div>
+
+        <div class="warn-box">
+          ⚠️ На экзамене: сначала напиши всю HTML структуру → потом CSS → потом JS. Так ты не потеряешь баллы за семантику и структуру.
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         21. СОВЕТЫ К ЭКЗАМЕНУ
+    ══════════════════════════════════════ -->
+    <section class="section" id="tips">
+      <div class="section-header">
+        <div class="section-icon">💡</div>
+        <div>
+          <div class="section-title">Советы к ГОС Экзамену</div>
+          <div class="section-subtitle">Прочитай перед экзаменом — это важно</div>
+        </div>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-card-icon">⏱</div>
+          <h4>Тайм-менеджмент</h4>
+          <p>0–30 мин: HTML структура и CSS base. 30–90 мин: JS функционал (карточки, modal, filter). 90–150 мин: Carousel + Dark Mode. 150–180 мин: Responsive + финальная полировка.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-icon">🎯</div>
+          <h4>Приоритеты баллов</h4>
+          <p>Сначала — лёгкие баллы: семантика (4%), responsive (10%), hover (3%), dark mode (5%). Потом — рендер карточек (6%), DOM (10%), filter (5%), carousel (5%).</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-icon">🏗</div>
+          <h4>Начни со структуры</h4>
+          <p>Сначала напиши полный HTML каркас: header, nav, main, все section, modal, footer. Потом CSS, потом JS. Не прыгай между ними!</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-icon">📦</div>
+          <h4>Данные — первым делом</h4>
+          <p>Как только начал JS — первым делом создай массив данных из 6+ объектов. Всё остальное (рендер, filter, carousel, modal) работает с этим массивом.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-icon">💬</div>
+          <h4>Комментарии в коде</h4>
+          <p>4% за чистый код! Комментируй каждый блок: // Dark Mode, // Карусель, // Фильтрация. Это занимает 5 минут и даёт 4 балла.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-icon">🗂</div>
+          <h4>Структура файлов</h4>
+          <p>index.html, style.css, script.js в корне. Папка assets/ для изображений. 3% за правильную структуру — просто создай файлы правильно с самого начала.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-icon">🐛</div>
+          <h4>Отладка</h4>
+          <p>Открой DevTools (F12) → Console. Если что-то не работает — проверь console.log(). Красные ошибки = синтаксические. "undefined" = неправильное имя переменной или id.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-icon">🚫</div>
+          <h4>Что нельзя</h4>
+          <p>Никаких библиотек (Bootstrap, jQuery, React)! Только HTML + CSS + Vanilla JS. Проверяющий это заметит. Также — весь код должен быть твоим.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-icon">✅</div>
+          <h4>Чеклист перед сдачей</h4>
+          <p>☐ alt у всех img ☐ label у всех input ☐ Dark mode работает ☐ Modal открывается и закрывается ☐ Поиск фильтрует ☐ Carousel prev/next ☐ @media 768 и 480 ☐ Комментарии в JS</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════
+       MODAL OVERLAY (глобальный)
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" id="demoModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeDemoModal()" aria-label="Закрыть">✕</button>
+      <div class="modal-emoji" id="modalEmoji"></div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc" style="margin-top:8px; line-height:1.6"></p>
+    </div>
+  </div>
+
+  <footer>
+    <p>Сделано для подготовки к ГОС • <strong>Web Development 2024–2025</strong></p>
+    <p style="margin-top:8px; font-size:12px">Все примеры работают только на Vanilla HTML, CSS и JavaScript — как на экзамене</p>
+  </footer>
+
+  <!-- ══════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════ -->
+  <script>
+
+    // ══════════════════════════════════════
+    // THEME TOGGLE (Dark / Light)
+    // ══════════════════════════════════════
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const thumb = document.getElementById('toggleThumb');
+      thumb.textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
+    }
+
+    // ══════════════════════════════════════
+    // COPY CODE BUTTON
+    // ══════════════════════════════════════
+    function copyCode(btn) {
+      const pre = btn.closest('.code-block').querySelector('pre');
+      const text = pre.innerText || pre.textContent;
+      navigator.clipboard.writeText(text).then(function() {
+        btn.textContent = 'copied!';
+        btn.style.color = 'var(--green)';
+        setTimeout(function() {
+          btn.textContent = 'copy';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+
+    // ══════════════════════════════════════
+    // DEMO: DARK MODE (демо блок)
+    // ══════════════════════════════════════
+    function toggleDemoTheme() {
+      const demo = document.getElementById('dmDemo');
+      const btn = demo.querySelector('.dm-btn');
+      demo.classList.toggle('dark');
+      btn.textContent = demo.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+
+    // ══════════════════════════════════════
+    // MODAL
+    // ══════════════════════════════════════
+    function openDemoModal(title, emoji, desc) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalEmoji').textContent = emoji;
+      document.getElementById('modalDesc').textContent = desc;
+      document.getElementById('demoModal').classList.add('open');
+    }
+    function closeDemoModal() {
+      document.getElementById('demoModal').classList.remove('open');
+    }
+    document.getElementById('demoModal').addEventListener('click', function(e) {
+      if (e.target === this) closeDemoModal();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeDemoModal();
+    });
+
+    // ══════════════════════════════════════
+    // DEMO: SEARCH / FILTER
+    // ══════════════════════════════════════
+    var searchData = [
+      { name: 'Tokyo 🗼', sub: 'Япония' },
+      { name: 'Paris 🗽', sub: 'Франция' },
+      { name: 'Dubai 🏙️', sub: 'ОАЭ' },
+      { name: 'London 🎡', sub: 'Великобритания' },
+      { name: 'Almaty 🏔', sub: 'Казахстан' },
+      { name: 'New York 🗽', sub: 'США' },
+      { name: 'Seoul 🎎', sub: 'Корея' },
+    ];
+
+    function renderSearchCards(data) {
+      var container = document.getElementById('searchCards');
+      container.innerHTML = '';
+      if (data.length === 0) {
+        container.innerHTML = '<span class="no-results">Ничего не найдено 😔</span>';
+        return;
+      }
+      data.forEach(function(item) {
+        var card = document.createElement('div');
+        card.className = 'search-card';
+        card.textContent = item.name;
+        container.appendChild(card);
+      });
+    }
+
+    var searchInput = document.getElementById('demoSearch');
+    searchInput.addEventListener('input', function() {
+      var q = this.value.toLowerCase().trim();
+      var filtered = searchData.filter(function(item) {
+        return item.name.toLowerCase().includes(q);
+      });
+      renderSearchCards(filtered);
+    });
+    renderSearchCards(searchData);
+
+    // ══════════════════════════════════════
+    // DEMO: CAROUSEL
+    // ══════════════════════════════════════
+    var carouselData = [
+      { emoji: '🗼', title: 'Tokyo', sub: 'Япония • 37 млн жителей' },
+      { emoji: '🗽', title: 'Paris', sub: 'Франция • Город любви' },
+      { emoji: '🏙️', title: 'Dubai', sub: 'ОАЭ • Небоскрёбы и пустыня' },
+      { emoji: '🎡', title: 'London', sub: 'Великобритания • Столица' },
+      { emoji: '🏔', title: 'Almaty', sub: 'Казахстан • Горный город' },
+    ];
+    var currentIdx = 0;
+
+    function showCarouselSlide() {
+      var item = carouselData[currentIdx];
+      document.getElementById('carouselSlide').innerHTML =
+        '<div class="slide-emoji">' + item.emoji + '</div>' +
+        '<div class="slide-title">' + item.title + '</div>' +
+        '<div class="slide-sub">' + item.sub + '</div>';
+      document.getElementById('carouselCounter').textContent = (currentIdx + 1) + ' / ' + carouselData.length;
+
+      // Dots
+      var dots = document.getElementById('carouselDots');
+      dots.innerHTML = '';
+      for (var i = 0; i < carouselData.length; i++) {
+        var dot = document.createElement('div');
+        dot.className = 'dot' + (i === currentIdx ? ' active' : '');
+        (function(idx) {
+          dot.addEventListener('click', function() {
+            currentIdx = idx;
+            showCarouselSlide();
+          });
+        })(i);
+        dots.appendChild(dot);
+      }
+    }
+
+    document.getElementById('carouselPrev').addEventListener('click', function() {
+      currentIdx--;
+      if (currentIdx < 0) currentIdx = carouselData.length - 1;
+      showCarouselSlide();
+    });
+    document.getElementById('carouselNext').addEventListener('click', function() {
+      currentIdx++;
+      if (currentIdx >= carouselData.length) currentIdx = 0;
+      showCarouselSlide();
+    });
+    showCarouselSlide();
+
+    // ══════════════════════════════════════
+    // DEMO: CARDS FROM ARRAY
+    // ══════════════════════════════════════
+    var demoDestinations = [
+      { name: 'Tokyo', emoji: '🗼', sub: 'Япония', tags: ['Asia', 'Food'] },
+      { name: 'Paris', emoji: '🗽', sub: 'Франция', tags: ['Europe', 'Art'] },
+      { name: 'Dubai', emoji: '🏙️', sub: 'ОАЭ', tags: ['Luxury', 'Beach'] },
+      { name: 'Almaty', emoji: '🏔', sub: 'Казахстан', tags: ['Mountains', 'Nature'] },
+      { name: 'Seoul', emoji: '🎎', sub: 'Корея', tags: ['K-Pop', 'Tech'] },
+      { name: 'London', emoji: '🎡', sub: 'UK', tags: ['History', 'Rain'] },
+    ];
+
+    var cardsContainer = document.getElementById('cardsDemo');
+    demoDestinations.forEach(function(item) {
+      var card = document.createElement('div');
+      card.className = 'demo-card';
+      var tagsHTML = item.tags.map(function(t) {
+        return '<span class="card-tag">' + t + '</span>';
+      }).join('');
+      card.innerHTML =
+        '<div class="card-emoji">' + item.emoji + '</div>' +
+        '<div class="card-name">' + item.name + '</div>' +
+        '<div class="card-sub">' + item.sub + '</div>' +
+        '<div class="card-tags">' + tagsHTML + '</div>';
+      card.addEventListener('click', function() {
+        openDemoModal(item.name, item.emoji, item.name + ' — ' + item.sub + '. Нажми на город чтобы узнать подробнее.');
+      });
+      cardsContainer.appendChild(card);
+    });
+
+    // ══════════════════════════════════════
+    // DEMO: ACCORDION
+    // ══════════════════════════════════════
+    function toggleAccordion(header) {
+      var body = header.nextElementSibling;
+      var isOpen = body.classList.contains('open');
+      document.querySelectorAll('.accordion-body').forEach(function(b) { b.classList.remove('open'); });
+      document.querySelectorAll('.accordion-header').forEach(function(h) { h.classList.remove('open'); });
+      if (!isOpen) {
+        body.classList.add('open');
+        header.classList.add('open');
+      }
+    }
+
+    // ══════════════════════════════════════
+    // DEMO: TABS
+    // ══════════════════════════════════════
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('tab-' + tabId).classList.add('active');
+    }
+
+    // ══════════════════════════════════════
+    // DEMO: COUNTER
+    // ══════════════════════════════════════
+    var count = 0;
+    function changeCount(dir) {
+      count += dir;
+      if (count < 0) count = 0;
+      document.getElementById('counterNum').textContent = count;
+    }
+
+    // ══════════════════════════════════════
+    // DEMO: RESPONSIVE
+    // ══════════════════════════════════════
+    function setLayout(type, btn) {
+      document.querySelectorAll('.resp-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var demo = document.getElementById('respDemo');
+      demo.className = 'responsive-demo ' + (type === 'desktop' ? '' : type);
+    }
+
+    // ══════════════════════════════════════
+    // DEMO: FORM VALIDATION
+    // ══════════════════════════════════════
+    function validateName() {
+      var input = document.getElementById('nameInput');
+      var msg = document.getElementById('nameMsg');
+      if (input.value.length < 3) {
+        input.className = 'form-input error';
+        msg.textContent = '❌ Минимум 3 символа';
+        msg.className = 'error-msg';
+      } else {
+        input.className = 'form-input success';
+        msg.textContent = '✅ Отлично!';
+        msg.className = 'success-msg';
+      }
+    }
+    function validateEmail() {
+      var input = document.getElementById('emailInput');
+      var msg = document.getElementById('emailMsg');
+      if (!input.value.includes('@')) {
+        input.className = 'form-input error';
+        msg.textContent = '❌ Неверный формат email';
+        msg.className = 'error-msg';
+      } else {
+        input.className = 'form-input success';
+        msg.textContent = '✅ Email верный!';
+        msg.className = 'success-msg';
+      }
+    }
+    function submitForm() {
+      validateName(); validateEmail();
+      var n = document.getElementById('nameInput');
+      var e = document.getElementById('emailInput');
+      if (n.classList.contains('success') && e.classList.contains('success')) {
+        openDemoModal('Успех!', '✅', 'Форма успешно отправлена! На реальном сайте здесь был бы fetch() запрос.');
+      }
+    }
+
+    // ══════════════════════════════════════
+    // DEMO: CONDITIONS (checkGrade)
+    // ══════════════════════════════════════
+    function checkGrade() {
+      var val = parseInt(document.getElementById('condInput').value);
+      var result = document.getElementById('condResult');
+      if (isNaN(val) || val < 0 || val > 100) {
+        result.textContent = '⚠️ Введи число от 0 до 100';
+        result.style.color = 'var(--yellow)';
+        return;
+      }
+      var text, color;
+      if (val >= 90) { text = '⭐ ' + val + '% — Отлично! Готов к ГОС!'; color = 'var(--green)'; }
+      else if (val >= 75) { text = '✅ ' + val + '% — Хорошо. Ещё немного практики.'; color = '#60a5fa'; }
+      else if (val >= 60) { text = '⚠️ ' + val + '% — Удовлетворительно. Нужно повторить.'; color = 'var(--yellow)'; }
+      else { text = '❌ ' + val + '% — Надо больше практиковаться!'; color = 'var(--red)'; }
+      result.textContent = text;
+      result.style.color = color;
+    }
+
+    // ══════════════════════════════════════
+    // DEMO: LOOPS
+    // ══════════════════════════════════════
+    function runLoop(type) {
+      var n = parseInt(document.getElementById('loopInput').value) || 10;
+      if (n > 50) n = 50;
+      var output = document.getElementById('loopItems');
+      output.innerHTML = '';
+      if (type === 'for') {
+        for (var i = 1; i <= n; i++) {
+          var span = document.createElement('div');
+          span.textContent = i;
+          output.appendChild(span);
+        }
+      } else {
+        var i = 1;
+        while (i <= n) {
+          var span = document.createElement('div');
+          span.textContent = i;
+          output.appendChild(span);
+          i++;
+        }
+      }
+    }
+    runLoop('for');
+
+    // ══════════════════════════════════════
+    // DEMO: ARRAYS
+    // ══════════════════════════════════════
+    var demoArray = ['Tokyo', 'Paris', 'Dubai', 'Almaty', 'Seoul'];
+
+    function renderArray() {
+      var viz = document.getElementById('arrayViz');
+      viz.innerHTML = '';
+      demoArray.forEach(function(item, i) {
+        var cell = document.createElement('div');
+        cell.className = 'array-cell';
+        cell.innerHTML = '<div class="array-index">[' + i + ']</div>' + item;
+        viz.appendChild(cell);
+      });
+    }
+
+    function arrayOp(op) {
+      var result = document.getElementById('arrayResult');
+      if (op === 'push') {
+        var cities = ['Берлин', 'Рим', 'Барселона', 'Амстердам'];
+        var city = cities[Math.floor(Math.random() * cities.length)];
+        demoArray.push(city);
+        result.textContent = 'push("' + city + '") → добавлен в конец. Длина: ' + demoArray.length;
+        result.style.color = 'var(--green)';
+      } else if (op === 'pop') {
+        if (demoArray.length === 0) { result.textContent = 'Массив пуст!'; return; }
+        var removed = demoArray.pop();
+        result.textContent = 'pop() → удалён "' + removed + '". Длина: ' + demoArray.length;
+        result.style.color = 'var(--red)';
+      } else if (op === 'filter') {
+        var filtered = demoArray.filter(function(item) { return item.length <= 5; });
+        result.textContent = 'filter(len≤5) → [' + filtered.join(', ') + ']';
+        result.style.color = 'var(--accent2)';
+      }
+      renderArray();
+    }
+    renderArray();
+
+    // ══════════════════════════════════════
+    // DEMO: DOM MANIPULATION
+    // ══════════════════════════════════════
+    var domCounter = 4;
+    function domAdd() {
+      var area = document.getElementById('domArea');
+      var el = document.createElement('div');
+      el.className = 'dom-el';
+      el.textContent = 'Элемент ' + domCounter++;
+      el.addEventListener('click', function() { this.remove(); });
+      area.appendChild(el);
+    }
+    function domRemove() {
+      var area = document.getElementById('domArea');
+      var last = area.lastElementChild;
+      if (last) last.remove();
+    }
+    function domUpdate() {
+      var area = document.getElementById('domArea');
+      var first = area.firstElementChild;
+      if (first) {
+        first.textContent = '✏ Обновлён!';
+        first.style.background = 'var(--green)';
+      }
+    }
+
+    // ══════════════════════════════════════
+    // DEMO: EVENTS (click, input, select)
+    // ══════════════════════════════════════
+    var clickCount = 0;
+    document.getElementById('clickDemo').addEventListener('click', function() {
+      clickCount++;
+      var res = document.getElementById('clickResult');
+      res.textContent = '🖱 Нажато ' + clickCount + ' раз';
+      res.style.color = 'var(--accent-light)';
+    });
+    document.getElementById('inputDemo').addEventListener('input', function() {
+      var res = document.getElementById('inputResult');
+      res.textContent = '✍ ' + this.value.length + ' символов';
+      res.style.color = 'var(--green)';
+    });
+    document.getElementById('selectDemo').addEventListener('change', function() {
+      var res = document.getElementById('selectResult');
+      res.textContent = this.value ? '✅ Выбран: ' + this.value : '—';
+      res.style.color = 'var(--yellow)';
+    });
+
+    // ══════════════════════════════════════
+    // DEMO: CSS LAYOUT SWITCH
+    // ══════════════════════════════════════
+    function setLayoutType(type, btn) {
+      document.querySelectorAll('.layout-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var demo = document.getElementById('layoutDemo');
+      if (type === 'flex') {
+        demo.className = 'flex-demo';
+        demo.innerHTML =
+          '<div class="layout-box" style="flex:1">Блок 1</div>' +
+          '<div class="layout-box" style="flex:2">Блок 2 (flex:2)</div>' +
+          '<div class="layout-box" style="flex:1">Блок 3</div>';
+      } else {
+        demo.className = 'grid-demo';
+        demo.innerHTML =
+          '<div class="layout-box">Колонка 1</div>' +
+          '<div class="layout-box">Колонка 2 (2fr)</div>' +
+          '<div class="layout-box">Колонка 3</div>';
+      }
+    }
+
+    // ══════════════════════════════════════
+    // TEMPLATE PREVIEW CARDS
+    // ══════════════════════════════════════
+    var tplItems = [
+      { icon: '🗼', name: 'Tokyo' },
+      { icon: '🗽', name: 'Paris' },
+      { icon: '🏙️', name: 'Dubai' },
+    ];
+    var tplContainer = document.getElementById('tplCards');
+    tplItems.forEach(function(item) {
+      var card = document.createElement('div');
+      card.className = 'tpl-card';
+      card.innerHTML = '<div class="tpl-card-icon">' + item.icon + '</div><div class="tpl-card-name">' + item.name + '</div>';
+      tplContainer.appendChild(card);
+    });
+
+    // ══════════════════════════════════════
+    // PROGRESS TRACKER
+    // ══════════════════════════════════════
+    var trackerTopics = [
+      { id: 'semantic', name: 'HTML Семантика', emoji: '🏗', points: '4+3+3%', href: '#semantic' },
+      { id: 'layout', name: 'CSS Flexbox/Grid', emoji: '🎨', points: '5+3+2%', href: '#layout' },
+      { id: 'responsive', name: 'Responsive @media', emoji: '📱', points: '10%', href: '#responsive' },
+      { id: 'conditions', name: 'if/else/switch', emoji: '⚡', points: '3%', href: '#conditions' },
+      { id: 'loops', name: 'Циклы for/forEach', emoji: '🔄', points: '3%', href: '#loops' },
+      { id: 'arrays', name: 'Массивы и объекты', emoji: '📦', points: '5%', href: '#arrays' },
+      { id: 'functions', name: 'Функции', emoji: '⚙️', points: '4%', href: '#conditions' },
+      { id: 'cards', name: 'Рендер карточек', emoji: '🃏', points: '6+4%', href: '#cards' },
+      { id: 'dom', name: 'DOM манипуляции', emoji: '🖥', points: '10%', href: '#dom' },
+      { id: 'events', name: 'Event Listeners', emoji: '👂', points: '10%', href: '#events' },
+      { id: 'darkmode', name: 'Dark Mode', emoji: '🌙', points: '5%', href: '#darkmode' },
+      { id: 'modal', name: 'Modal Window', emoji: '🪟', points: '5%', href: '#modal' },
+      { id: 'filter', name: 'Search / Filter', emoji: '🔍', points: '5%', href: '#filter' },
+      { id: 'carousel', name: 'Carousel/Slider', emoji: '🎠', points: '5%', href: '#carousel' },
+      { id: 'hover', name: 'Hover эффекты', emoji: '✨', points: '3%', href: '#hover' },
+      { id: 'accordion', name: 'Accordion', emoji: '📂', points: 'бонус', href: '#accordion' },
+      { id: 'tabs', name: 'Tab навигация', emoji: '📑', points: 'бонус', href: '#tabs' },
+      { id: 'counter', name: 'Counter +/−', emoji: '🔢', points: 'бонус', href: '#counter' },
+      { id: 'form', name: 'Form валидация', emoji: '📝', points: 'бонус', href: '#form' },
+      { id: 'template', name: 'Шаблон ГОС', emoji: '📄', points: 'итог', href: '#template' },
+      { id: 'tips', name: 'Советы к экзамену', emoji: '💡', points: 'итог', href: '#tips' },
+    ];
+
+    var trackerState = {};
+    try { trackerState = JSON.parse(localStorage.getItem('gosTracker2025') || '{}'); } catch(e) {}
+
+    function renderTracker() {
+      var grid = document.getElementById('trackerGrid');
+      grid.innerHTML = '';
+      var done = 0;
+
+      trackerTopics.forEach(function(topic) {
+        var isDone = trackerState[topic.id] === true;
+        if (isDone) done++;
+        var item = document.createElement('div');
+        item.className = 'tracker-item' + (isDone ? ' done' : '');
+        item.innerHTML =
+          '<div class="tracker-check">' + (isDone ? '✓' : '') + '</div>' +
+          '<div style="flex:1">' +
+            '<div class="tracker-name">' + topic.emoji + ' ' + topic.name + '</div>' +
+            '<div class="tracker-points">' + topic.points + '</div>' +
+          '</div>';
+        item.addEventListener('click', function() {
+          trackerState[topic.id] = !trackerState[topic.id];
+          try { localStorage.setItem('gosTracker2025', JSON.stringify(trackerState)); } catch(e) {}
+          renderTracker();
+        });
+        grid.appendChild(item);
+      });
+
+      var pct = Math.round((done / trackerTopics.length) * 100);
+      document.getElementById('trackerFill').style.width = pct + '%';
+      document.getElementById('trackerText').textContent = done + ' из ' + trackerTopics.length + ' тем изучено (' + pct + '%)';
+    }
+
+    function resetTracker() {
+      if (confirm('Сбросить весь прогресс?')) {
+        trackerState = {};
+        try { localStorage.setItem('gosTracker2025', JSON.stringify(trackerState)); } catch(e) {}
+        renderTracker();
+      }
+    }
+
+    renderTracker();
+
+  </script>
+</body>
+</html>
